@@ -1,0 +1,72 @@
+# Local configuration, identities, and operational records
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.ovpn
+*.kdbx
+*.sqlite*
+*.csv
+!ESP32 Flash Layout/partitions.csv
+*.json
+*.jsonl
+*.log
+*.ini
+*.toml
+*.conf
+*.zip
+*.7z
+*.bak
+*.backup
+*.solstice
+*.url
+*Credentials*
+*Private*
+/Firmware/config/
+/Firmware/Temp/
+/Firmware/Documents/*
+!/Firmware/Documents/USER_GUIDE.md
+!/Firmware/Documents/Engineering/
+/Firmware/Documents/Engineering/*
+!/Firmware/Documents/Engineering/MANUAL_MODE.md
+/Firmware Releases/
+/Windows App/Releases/
+# Local tools and generated files
+*.exe
+*.dll
+*.bin
+*.elf
+*.map
+*.pdb
+.venv/
+.vscode/
+.arduino*/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+node_modules/
+Thumbs.db
+Desktop.ini
+
+# Per-installation controller identity and build data
+/Firmware/LocalHeaterProfile.h
+*.dpapi
+*.pub
+*.der
+*.p8
+*.jks
+*.p7b
+*.gpg
+*.tar.gz
+*.ovpn
+*.dmp
+*.pdb
+*.manifest
+*.bak
+*.log

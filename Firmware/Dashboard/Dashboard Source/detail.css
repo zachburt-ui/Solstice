@@ -1,0 +1,183 @@
+/* Second-level navigation: match the same glossy black material without changing input bindings. */
+#app .settings-content{min-width:0}
+#app .settings-content .settings-back{width:max-content;gap:6px;padding:8px 12px;min-height:40px;border-radius:13px;border:1px solid var(--ui-separator);font-size:14px;text-decoration:none;margin-bottom:15px}
+#app .settings-content .settings-back:before{content:'‹';width:auto;height:auto;transform:none;border:0;font-size:22px;line-height:1} /* Use one chevron without the legacy rotated border. */
+#app .settings-panel>header,#app .settings-panel>.sheet>header{padding:4px 0 12px;margin:0 0 8px;border-bottom:1px solid var(--ui-separator)}
+#app .settings-panel header h3{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.035em;font-weight:700}
+#app .settings-panel .settings-fields>:is(.field,label.row){min-height:54px;padding:11px 14px}
+#app .settings-panel .settings-fields>h4,#app .settings-panel .network-disclosure>h4{margin:21px 0 9px;font-size:15px;letter-spacing:-.015em;color:var(--ui-secondary);font-weight:650}
+#app .settings-panel :is(.field,label.row) :is(input:not([type="checkbox"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;min-height:44px;border-radius:11px}
+html:root:not([data-theme="light"]) #app .settings-content .settings-back{background:linear-gradient(170deg,#262a29,#0a0b0b 62%,#101313);color:var(--ui-mint);box-shadow:inset 0 1px 1px #ffffff45}
+html:root:not([data-theme="light"]) #app .settings-content .settings-form{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+html:root:not([data-theme="light"]) #app .settings-panel .settings-fields>:is(.field,label.row){background:var(--glass)!important;border:0;border-bottom:1px solid var(--ui-separator);box-shadow:none}
+html:root:not([data-theme="light"]) #app .settings-panel .settings-fields>:is(.field,label.row):first-child,html:root:not([data-theme="light"]) #app .settings-panel .settings-fields>:not(.field,label.row)+:is(.field,label.row){border-top:1px solid #ffffff38;box-shadow:inset 0 1px 1px #ffffff3b;border-radius:15px 15px 0 0}
+html:root:not([data-theme="light"]) #app .settings-panel .settings-fields>:is(.field,label.row):not(:has(+:is(.field,label.row))){border-bottom:1px solid #75e9cc55;border-bottom-left-radius:15px;border-bottom-right-radius:15px;box-shadow:inset 0 -1px 1px #71ffd62e}
+html:root:not([data-theme="light"]) #app .settings-panel :is(.network-disclosure,.hardware-item,.settings-group,.service-panel){background:var(--glass)!important;border:1px solid #ffffff3b;border-radius:17px;box-shadow:var(--glass-rim)}
+html:root:not([data-theme="light"]) #app .settings-content :is(input:not([type="checkbox"]):not([type="range"]):not([type="file"]),select,textarea),html:root:not([data-theme="light"]) #modal :is(input:not([type="checkbox"]):not([type="range"]):not([type="file"]),select,textarea){background:var(--ui-field)!important;border:1px solid #ffffff35;color:var(--ink);box-shadow:inset 0 1px 2px #0008,inset 0 -1px 1px #ffffff10;border-radius:10px}
+html:root:not([data-theme="light"]) :is(#app .settings-content,#modal) :is(button.action.primary,.action.primary,.device-history-link){background:linear-gradient(180deg,#b0ffe6,#63edc7 30%,#27bc91 94%);color:#05281d;border:1px solid #a3ffe3;box-shadow:inset 0 1px 1px #ffffffb0,0 0 10px #48f1bc33;border-radius:12px;font-weight:650}
+html:root:not([data-theme="light"]) #app .settings-content :is(button.action:not(.primary),.action:not(.primary),.segments){background:linear-gradient(155deg,#292d2b,#0b0c0c 68%,#171a19);border-color:#ffffff35;box-shadow:inset 0 1px 1px #ffffff22;border-radius:12px}
+/* Device sheets and setup wizard sit outside #app; apply the same material there explicitly. */
+html:root:not([data-theme="light"]) #modal{background:#000a!important;backdrop-filter:blur(9px)}
+html:root:not([data-theme="light"]) #modal .modalbox{background:var(--glass)!important;color:var(--ink);border:1px solid #ffffff52!important;border-radius:23px;box-shadow:var(--glass-rim),0 18px 70px #000b!important}
+html:root:not([data-theme="light"]) #modal .modalbox #modalbody{background:transparent!important}
+html:root:not([data-theme="light"]) #modal .device-sheet-heading{background:#101010ee;backdrop-filter:blur(12px);border-bottom:1px solid #a3e4d42e}
+html:root:not([data-theme="light"]) #modal .device-sheet-icon{background:radial-gradient(ellipse at 76% 0%,#ffffff36,transparent 60%),#07130f;color:var(--ui-mint);border:1px solid #a3ffe36d;box-shadow:inset 0 1px 1px #ffffff45,0 0 11px #48ffcf22}
+#modal .device-reading{padding:16px 14px;margin:14px 0 16px;border-radius:16px;border:1px solid var(--ui-separator)}
+#modal .device-reading strong{min-width:0;overflow-wrap:anywhere;font-size:clamp(31px,4vw,43px);font-weight:740;letter-spacing:-.045em}
+html:root:not([data-theme="light"]) #modal .device-reading{background:var(--glass);box-shadow:var(--glass-rim);border-color:#8debd450}
+html:root:not([data-theme="light"]) #modal :is(.device-group>.rows,.device-service>.rows,#hardwareWizard .sheet){background:var(--glass)!important;border:1px solid #ffffff30;border-radius:15px;box-shadow:var(--glass-rim)}
+#modal .device-group h3{margin:18px 1px 8px;font-size:14px;font-weight:650}
+#modal :is(.device-group,.device-service) .row{min-height:46px;gap:14px;line-height:1.35}
+#modal :is(.device-group,.device-service) .row b{overflow-wrap:anywhere;font-size:14px}
+html:root:not([data-theme="light"]) #modal .device-service>summary{color:var(--ui-mint)}
+html:root:not([data-theme="light"]) #modal .close{background:linear-gradient(155deg,#303432,#101212);border:1px solid #ffffff42;box-shadow:inset 0 1px 1px #ffffff39;color:var(--ink)}
+#modal .device-history-link{margin-top:17px;min-height:46px;padding:11px 14px}
+@media(max-width:720px){#app .settings-panel .settings-fields>:is(.field,label.row){padding:10px 12px}#modal .modalbox:has(.device-sheet-heading,#hardwareWizard){border-radius:23px 23px 0 0}}
+
+/* Device pages keep identity, wiring and policy forms open in one readable sheet. */
+#modal #hardwareWizard.equipment-inline{display:grid;gap:16px;margin:18px 0 0;min-width:0}
+#modal #hardwareWizard .equipment-block{min-width:0;padding:14px;border:1px solid var(--ui-separator);border-radius:16px;background:var(--ui-inset)}
+#modal #hardwareWizard .equipment-block h3{margin:0 0 10px;font-size:15px;font-weight:650;letter-spacing:-.015em}
+#modal #hardwareWizard .equipment-fields{display:grid;gap:9px;min-width:0}
+#modal #hardwareWizard .equipment-fields .field,#modal #hardwareWizard .equipment-fields label.row{min-width:0}
+#modal #hardwareWizard .equipment-commit{display:flex;justify-content:flex-end;min-width:0}
+#modal #hardwareWizard .equipment-commit .action{width:100%;min-height:48px}
+#modal .equipment-removal{display:grid;gap:10px;margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--ui-separator)}
+#modal .equipment-removal>button,#modal .equipment-removal button.danger{min-height:44px;color:var(--warn,#d98282);background:transparent;border:1px solid var(--ui-separator);border-radius:12px;font-family:inherit;font-size:.9375rem;font-weight:600;line-height:1.2;cursor:pointer}
+#modal .equipment-removal [id="equipmentRemovalConfirm"]{display:grid;gap:10px}
+#modal .equipment-removal [id="equipmentRemovalConfirm"] p{margin:0;color:var(--ui-secondary);font-size:13px;line-height:1.45}
+#modal .equipment-removal [id="equipmentRemovalConfirm"] button{min-height:44px}
+#modal .equipment-settings-form[data-equipment-panel]{margin-top:18px;padding-top:16px;border-top:1px solid var(--ui-separator)}
+#modal .equipment-settings-form[data-equipment-panel]>section>h3{margin:0 0 9px;font-size:15px;font-weight:650;letter-spacing:-.015em}
+#modal .equipment-settings-form[data-equipment-panel] .settings-fields{display:grid;gap:0;min-width:0}
+#modal .equipment-settings-form[data-equipment-panel] .settings-save{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+#modal .equipment-settings-form[data-equipment-panel] .settings-save p{margin:0;flex:1 1 160px;color:var(--ui-secondary);font-size:13px}
+#modal .equipment-settings-form[data-equipment-panel] .settings-save button{min-height:44px}
+@media(max-width:575px){#modal #hardwareWizard .equipment-commit .action,#modal .equipment-settings-form[data-equipment-panel] .settings-save button{width:100%}}
+
+/* The standard heading and page surface own the scene. Each reading group uses the existing Solstice sheet. */
+#app .device-page{display:grid;gap:var(--ui-group-gap);width:100%;min-width:0;margin:0;padding:0;--equipment-inset:var(--ui-inset-x);--equipment-rail:var(--switch-rail)} /* Keep the same leading edge as the other tab content. */
+#app .device-title{display:flex;align-items:center;column-gap:18px;min-width:0;max-width:100%;position:relative;z-index:2} /* Reserve the same leading spot for navigation across full pages. */
+#app .device-title h1{min-width:0;overflow-wrap:anywhere;margin:0} /* Long device names wrap without hiding the return target. */
+#app .device-title .device-page-back{display:inline-flex;align-items:center;justify-content:center;align-self:center;gap:8px;min-height:46px;min-width:94px;margin:0;flex:none;padding:8px 16px 8px 13px;border:1px solid color-mix(in srgb,var(--ui-mint) 41%,transparent);border-radius:24px;background:color-mix(in srgb,var(--ui-mint) 12%,var(--ui-inset));color:var(--ui-mint);font:inherit;font-size:17px;font-weight:620;line-height:1.2;letter-spacing:-.02em;cursor:pointer;text-decoration:none} /* Use the familiar mint return control at a generous touch size. */
+#app .device-page-back svg{width:12px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round} /* Keep the back chevron visible against the glass. */
+#app .device-title .device-page-back:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ui-mint) 22%,var(--ui-inset));border-color:var(--ui-mint)} /* Keep keyboard and pointer focus equally obvious. */
+#app .settings-content .settings-back{margin-block:0 14px;align-self:flex-start} /* Preserve breathing room between navigation and the panel. */
+@media(max-width:810px){#app .view .page-heading>.device-title{width:100%;max-width:100%;column-gap:12px}#app .view .page-heading>.device-title>h1{width:auto;max-width:none!important;flex:1}} /* Full-width title alongside Back without reserving a second destination. */
+#app .device-page [hidden]{display:none!important} /* A hidden confirmation or inactive setting never occupies space. */
+/* Focus on the live reading and its controls. The status is part of this same group. */
+#app .device-page .equipment-summary{display:flex;align-items:center;justify-content:space-between;gap:var(--equipment-inset);margin:0;min-width:0;padding:clamp(18px,2vw,30px) var(--equipment-inset)}
+#app .device-page .equipment-primary{display:flex;align-items:center;gap:clamp(14px,1.7vw,24px);min-width:0}
+#app .device-page .equipment-summary .equipment-commands{display:block;background:none;border:0;box-shadow:none;margin:0;padding:0;width:var(--equipment-rail);flex-shrink:0;max-width:100%;min-width:0}
+#app .equipment-summary .equipment-bank{width:100%;margin:0;padding:0;border:0}
+html:root #app .view .device-page .equipment-summary .command-lists section.quick-item{background:transparent!important;box-shadow:none!important;outline:0;border-radius:0}
+html:root #app .view .device-page .equipment-summary .command-lists section.quick-item:first-child{border-top:0!important}
+#app .device-page .equipment-summary .battery-bank>h2{display:none}
+#app .equipment-primary>.accessory-symbol{display:grid;place-items:center;flex:none;width:clamp(54px,5.1vw,72px);height:auto;aspect-ratio:1;border-radius:50%;color:var(--ui-mint);background:color-mix(in srgb,var(--ui-mint) 11%,transparent);border:1.5px solid color-mix(in srgb,var(--ui-mint) 74%,transparent);box-shadow:inset 0 0 14px #45ffcf17,0 0 24px #58ffd811}
+#app .equipment-primary>.accessory-symbol svg{width:58%;height:58%}
+#app .device-page .device-reading{display:grid;min-width:0;gap:4px;padding:0}
+#app .device-page .device-reading>span{font-size:.9375rem;font-weight:550;color:var(--ui-secondary);letter-spacing:-.01em}
+#app .device-page .device-reading strong{color:var(--ink);font-size:clamp(1.875rem,3.1vw,2.625rem);font-weight:670;letter-spacing:-.04em;line-height:1.12;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#app .device-page .device-reading strong small{font-size:.58em;font-weight:520;letter-spacing:-.02em;color:var(--ui-secondary)}
+#app .device-page .device-reading p{margin:1px 0 0;font-size:.9375rem;font-weight:500;line-height:1.36;color:var(--ui-mint);overflow-wrap:anywhere}
+#app .device-page .device-reading p:empty{display:none}
+#app .device-page .equipment-summary .equipment-primary{flex:1 1 auto}
+#app .device-page .equipment-primary .device-reading{flex:1 1 auto}
+#app .device-page .equipment-today{display:grid;gap:4px;justify-items:start;min-width:0;flex:0 0 30%}
+#app .device-page .equipment-today:empty{display:none}
+#app .device-page .equipment-today span{font-size:.9375rem;color:var(--ui-secondary);font-weight:500}
+#app .device-page .equipment-today strong{font-variant-numeric:tabular-nums;font-size:clamp(1.375rem,2.2vw,2rem);font-weight:620;letter-spacing:-.032em;line-height:1.18;color:var(--ink)}
+#app .device-page .equipment-today small{font-weight:500;letter-spacing:-.01em;font-size:.68em}
+@media(max-width:1080px){#app .device-page .equipment-primary:has(.equipment-today:not(:empty)){display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px}#app .device-page .equipment-today{grid-column:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 9px}#app .device-page .equipment-today strong{font-size:1rem;letter-spacing:0}#app .device-page .equipment-today small{font-size:inherit}}
+@media(min-width:900px){#app .device-page .equipment-page:has(.device-charge-profile) .equipment-readings{height:100%;align-content:stretch}#app .device-page .equipment-page:has(.device-charge-profile){align-items:stretch}#app .device-page .equipment-page:has(.device-charge-profile) .equipment-live{grid-template-rows:1fr}#app .device-page .equipment-page:has(.device-charge-profile) .device-group{display:grid;grid-template-rows:max-content 1fr}#app .device-page .equipment-page:has(.device-charge-profile) .rows{grid-auto-rows:1fr}}
+#app .device-page .equipment-readings .device-group.cell-series>.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+#app .device-page .equipment-readings .device-group.cell-series>.rows>.row:nth-child(2){border-top:0}
+@media(max-width:540px){#app .device-page .equipment-readings .device-group.cell-series>.rows{grid-template-columns:minmax(0,1fr)}#app .device-page .equipment-readings .device-group.cell-series>.rows>.row:nth-child(2){border-top:1px solid var(--ui-separator)}}
+#app .device-page .equipment-settings-form[data-equipment-panel] .settings-fields>h4.wide{margin-block:14px 4px;font-size:.9375rem;letter-spacing:-.008em;color:var(--ui-secondary)}
+#app .device-page .equipment-settings-form[data-equipment-panel] .settings-fields>h4.wide:first-child{margin-top:5px}
+#app .device-page .equipment-settings-form .settings-fields>.field:has(>input[type=number]){grid-template-columns:minmax(0,1fr) minmax(6rem,26%)}
+#app .device-page .equipment-settings-form .settings-fields>.field>input[type=number]{appearance:textfield;-moz-appearance:textfield}
+#app .device-page .equipment-settings-form .settings-fields>.field>input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
+#app .device-page .equipment-page .field>input::placeholder{color:var(--ui-secondary);opacity:1}
+#app .device-page .equipment-page .field>small:empty{display:none}
+@media(max-width:840px){#app .device-page .equipment-summary{align-items:stretch;flex-direction:column;gap:14px;padding:var(--equipment-inset)}#app .device-page .equipment-summary .equipment-commands{align-self:flex-end;border-top:1px solid var(--ui-separator);padding-top:4px}}
+#app .device-page .equipment-page{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-group-gap);min-width:0;align-items:start} /* One continuous reading and configuration area. */
+#app .equipment-page .equipment-live{display:grid;gap:var(--ui-group-gap);min-width:0} /* The live section can contain the thermostat chart. */
+#app .equipment-page .equipment-setup{display:grid;gap:0;min-width:0;margin:0;padding:0 var(--equipment-inset)} /* Use the ordinary sheet, without a dark outer shell. */
+#app .device-page .equipment-readings{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:0 calc(2 * var(--equipment-inset));margin:0;padding:0 var(--equipment-inset);min-width:0} /* One surface for all measurements. */
+#app .device-page .equipment-readings>.device-group{min-width:0;margin:0;padding:var(--equipment-inset) 0} /* Headings and readings share the same start as setup. */
+#app .equipment-readings>.device-group+.device-group{border-top:1px solid var(--ui-separator)} /* No card inside another card. */
+#app .equipment-readings>:not(.device-group){grid-column:1/-1} /* Keep wiring, runtime and measured branches readable. */
+@media(min-width:900px){#app .device-page .equipment-page:has(>.equipment-live+.equipment-setup){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#app .device-page .equipment-live{align-content:start}#app .device-page .equipment-setup{align-content:start}#app .device-page .equipment-live:has(>.equipment-readings:only-child){grid-template-rows:1fr}#app .device-page .equipment-readings{align-content:start}#app .device-page .equipment-page:not(:has(.equipment-setup)) .equipment-readings{grid-template-columns:repeat(2,minmax(0,1fr))}#app .equipment-page:not(:has(.equipment-setup)) .equipment-readings>.device-group:nth-child(2){border-top:0}} /* Data and settings share a desktop baseline. */
+#app .equipment-page>:is(.device-group,.equipment-settings-form,.equipment-inline,.rows,.equipment-removal){min-width:0;margin:0} /* Grouping never adds an extra page inset. */
+
+#app .device-page :is(.device-group,.equipment-block,.equipment-settings-form>section)>h3{margin:0 0 10px;color:var(--ink);font-size:16px;line-height:1.25;letter-spacing:-.018em;font-weight:700} /* Share one readable section heading throughout the page. */
+#app .device-page :is(.rows,.settings-fields){min-width:0} /* Contain long measurements and field labels on smaller phones. */
+#app :is(.device-page,.battery-panels) .rows{display:grid;gap:0;padding:0} /* Remove the nested group background. */
+#app :is(.device-page,.battery-panels) :is(.rows,.settings-fields)>.row:not(label){min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:6px 0;border:0;background:transparent;border-radius:0;box-shadow:none;color:var(--ink);line-height:1.35;min-width:0} /* Fit plain measurement rows into the shared panel. */
+#app :is(.device-page,.battery-panels) :is(.rows,.settings-fields)>:is(.row,.quick-ownership-row)+.row:not(label){border-top:1px solid var(--ui-separator)} /* Use one straight divider between related values. */
+#app :is(.device-page,.battery-panels) .row:not(label)>span{color:var(--ui-secondary);min-width:0;overflow-wrap:anywhere;font-size:.875rem} /* Labels remain readable beside the stronger values. */
+#app :is(.device-page,.battery-panels) .row:not(label)>b{text-align:right;min-width:0;overflow-wrap:anywhere;font-size:.9375rem;font-weight:600;font-variant-numeric:tabular-nums} /* Keep changing values aligned on the right edge. */
+#app .device-page #hardwareWizard.equipment-inline{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;min-width:0;padding:0} /* Share the same inset as readings. */
+#app .device-page #hardwareWizard .equipment-block,#app .device-page .equipment-settings-form{min-width:0;margin:0;padding:var(--equipment-inset) 0;border:0;border-radius:0;background:none;box-shadow:none} /* Align setup and reading headings. */
+#app .device-page .equipment-setup>:not(:first-child),#app .device-page #hardwareWizard .equipment-block+.equipment-block{border-top:1px solid var(--ui-separator)} /* Use separators between sections only. */
+#app .device-page #hardwareWizard .equipment-fields,#app .device-page .equipment-settings-form .settings-fields{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:0;min-width:0} /* Use the same field columns in every section. */
+#app .device-page :is(#hardwareWizard .equipment-fields,.equipment-settings-form .settings-fields)>.field{min-width:0;padding:0} /* Align setup fields with labels in the reading groups. */
+#app .device-page :is(.equipment-fields,.settings-fields) :is(.field>span,.field>label){font-size:.875rem;line-height:1.35;color:var(--ui-secondary);font-weight:500} /* Let a field read like its matching measurement. */
+#app .device-page :is(.equipment-fields,.settings-fields)>p{grid-column:1/-1;margin:0;font-size:.875rem;line-height:1.45;color:var(--ui-secondary)} /* Descriptions follow the setting they explain. */
+#app .device-page :is(.equipment-fields,.settings-fields)>p:empty{display:none} /* Avoid empty text gaps. */
+#app .device-page :is(.quick-ownership-row:not(:is(.transfer-actions,.inverter-switches)>*,.command-lists *),label.row:has(>input[type="checkbox"])){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) var(--switch-target);align-items:center;gap:12px;justify-content:start;justify-items:start;box-sizing:border-box;width:100%;min-height:48px;margin:0;justify-self:end;padding:0 calc(var(--switch-centre) - var(--switch-target) / 2) 0 0;background:none;border:0;border-radius:0;box-shadow:none} /* Every live and editable switch shares one rail with no separate box. */
+#app .device-page :is(.quick-ownership-row:not(:is(.transfer-actions,.inverter-switches)>*,.command-lists *),label.row:has(>input[type="checkbox"]))>span{color:var(--ink);font-size:.9375rem;font-weight:600;line-height:1.3;letter-spacing:-.012em;overflow-wrap:anywhere} /* Live and saved choices use the same label treatment. */
+#app .device-page :is(.quick-ownership-row:not(:is(.transfer-actions,.inverter-switches)>*,.command-lists *),label.row:has(>input[type="checkbox"]))>:is(.quick-power-switch,input[type="checkbox"]){margin:0;justify-self:center} /* Align the centre of each track inside the shared touch column. */
+#app .device-page .equipment-page>.generator-control-set,#app .device-page .equipment-page>.rows{min-width:0;box-sizing:border-box;padding-inline:var(--equipment-inset)} /* Match the automatic generator switch to its configuration below. */
+#app .device-page .generator-auto-switch{min-width:0;justify-content:flex-end} /* Anchor the Auto rail to the same edge as the other commands. */
+#app .device-page .generator-control-set>.generator-auto-switch>.quick-ownership-row{padding-inline-end:calc((var(--toggle) - var(--switch-target)) / 2)} /* A standalone Auto uses the center of the Auto column. */
+#app .device-page .equipment-removal{display:block;min-width:0;margin:0;padding-block:6px;text-align:left} /* Secondary destructive action after device details. */
+/* Give similar one-time actions a common shape and hit area. Only the consequence changes the tint. */
+#app .device-page :is(.equipment-removal button,[data-charge-preset],[data-use-jbd-identity],.device-save button){display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:8px;width:fit-content;min-width:44px;max-width:100%;min-height:44px;margin:4px 0;padding:9px 18px;border-radius:999px;border:0;font:inherit;font-size:1rem;font-weight:600;line-height:1.25;letter-spacing:-.015em;text-align:center;cursor:pointer;color:var(--ui-mint);background:color-mix(in srgb,var(--ui-mint) 12%,transparent);box-shadow:none}
+#app .device-page .equipment-removal button:not(#wizardBack){color:var(--bad,#ff716d);background:color-mix(in srgb,var(--bad,#ff716d) 10%,transparent)}
+#app .device-page :is([data-charge-preset],[data-use-jbd-identity],.equipment-removal button):disabled{opacity:.62;cursor:default}
+#app .device-page .equipment-setup .equipment-removal{padding-block:12px}
+#app .device-page .device-save button{min-width:88px;color:var(--ui-selected-ink);background:var(--ui-mint)}
+#app .device-page .equipment-page :is(.muted,.private-marker,.wizard-error,[data-equipment-notice]){font-size:.875rem;line-height:1.38;overflow-wrap:anywhere}
+#app .device-page .equipment-page .field:has(input[placeholder="Saved"])+.private-marker{display:none} /* A protected field already says Saved. */
+#app .device-page .equipment-page :is(.muted,.private-marker):not(:empty){padding-block:6px;color:var(--ui-secondary)}
+#app .device-page #equipmentRemovalConfirm:not([hidden])>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px} /* Keep the destructive choice away from Cancel. */
+#app .device-page :is(.equipment-removal,.equipment-setup) :is(p,.wizard-error,[data-profile-result]):empty{display:none} /* No phantom margins. */
+#app .device-page .device-save:not([hidden]){display:flex;align-items:center;justify-content:flex-end;justify-self:end;position:sticky;bottom:16px;max-width:100%;min-width:0;z-index:23;gap:10px;padding:0;border-radius:24px;background:var(--ui-elevated);box-shadow:0 4px 24px #0003} /* One edit action always within reach. */
+#app .device-page .device-save p{margin:0;padding-inline:8px;font-size:.875rem;color:var(--ink);overflow-wrap:anywhere} /* Keep failed edits visible beside Save. */
+#app .device-page .device-save p:empty{display:none}
+#app .device-page .device-save:has(p:empty){background:transparent;box-shadow:none} /* The idle action remains compact. */
+@media(max-width:720px){#app .device-page .device-save:not([hidden]){bottom:calc(76px + env(safe-area-inset-bottom))}} /* Leave the tab bar free. */
+#app .device-page .equipment-settings-form[data-equipment-panel] .settings-fields>h4{grid-column:1/-1;margin:0;color:var(--ui-secondary);font-size:15px;line-height:1.35;font-weight:650;letter-spacing:-.015em}
+#app .device-page .equipment-settings-form[data-equipment-panel] .settings-fields>:is(h4,p,.wide,.rows){grid-column:1/-1}
+/* An editable value lives on its label row. Reserve outlined input chrome for the focused value. */
+#app .device-page :is(.equipment-fields,.settings-fields)>.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,54%);align-items:center;gap:0 12px;min-width:0;min-height:48px;margin:0;padding:2px 0;background:none;box-shadow:none;border-radius:0}
+#app .device-page :is(.equipment-fields,.settings-fields)>:is(.field,label.row)~:is(.field,label.row){border-top:1px solid var(--ui-separator)}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field>:is(input,select){width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;border:0;border-radius:9px;background:transparent;box-shadow:none;margin:0;padding:7px 0 7px 6px;font:inherit;font-size:1rem;font-weight:550;line-height:1.32;text-align:end;color:var(--ui-mint);font-variant-numeric:tabular-nums}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field>select{text-align-last:end;cursor:pointer;appearance:auto}
+#app .device-page .field>select option{color:var(--ink);background:var(--ui-elevated)}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field>:is(input,select):disabled{color:var(--ui-secondary);opacity:1;cursor:default}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field>:is(input,select):focus{outline:2px solid var(--ui-mint);outline-offset:-2px;padding-inline:8px;background:var(--ui-inset)}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field>small{grid-column:1/-1}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field:has(>input[type=password],>input[autocomplete],>input[name*=serial],>input[name*=key]){grid-template-columns:minmax(0,1fr);padding-top:10px}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field>input:is([type=password],[autocomplete],[name*=serial],[name*=key]){text-align:start;padding-inline:0}
+#app .device-page .equipment-page :is(.equipment-fields,.settings-fields)>.field>label,#app .device-page .equipment-page .row:not(label)>span{margin:0;font-size:.9375rem;line-height:1.35;font-weight:470;color:var(--ui-secondary);overflow-wrap:anywhere}
+#app .device-page .equipment-page .row:not(label)>b{font-size:1rem;font-weight:580;letter-spacing:-.012em;line-height:1.35;color:var(--ink)}
+#app .device-page .equipment-page :is(.device-group,.equipment-block,.equipment-settings-form>section)>h3{font-size:1.125rem;font-weight:660;letter-spacing:-.022em;color:var(--ink);margin-bottom:5px}
+#app .device-page .equipment-page .row:not(label){min-height:48px;border-color:var(--ui-separator)}
+#app .device-page .equipment-page :is(.equipment-block,.device-group,.equipment-settings-form){border-color:var(--ui-separator)}
+#app .device-page .equipment-page :is(.equipment-setup,.equipment-readings){border-radius:var(--ui-radius,22px)}
+#app .device-page :is(.equipment-fields,.settings-fields)>.field.wide,#app .device-page .settings-fields>.wide{grid-column:1/-1} /* Keep related controls on the same grid. */
+#app .device-page [data-equipment-notice]{margin:10px 0 0;line-height:1.4;color:var(--ui-secondary);font-size:.875rem} /* Inline feedback only when needed. */
+@media(max-width:720px){#app .device-page{width:100%}#app .device-page .equipment-page{grid-template-columns:minmax(0,1fr);gap:12px}#app .device-page #hardwareWizard .equipment-fields,#app .device-page .equipment-settings-form .settings-fields{grid-template-columns:minmax(0,1fr);gap:0}}
+
+/* Final legibility pass: preserve keyboard access and label the two DI readbacks. */
+.skip-content:not(:focus){visibility:hidden}.skip-content:focus{visibility:visible}
+#app .di-bank-note{grid-column:1/-1;color:var(--ui-secondary);font-size:11px;line-height:1.45;padding:10px 13px 12px;margin:0}
+#app .battery-cells .obs-cell{grid-template-columns:minmax(0,1fr);justify-items:stretch;justify-content:stretch}
+#app .battery-cells .obs-cell>b{font-size:clamp(24px,2.3vw,32px)}
+#app .battery-cells .obs-cell .cell-voltage-track{height:9px;align-self:stretch}
+html:root:not([data-theme="light"]) #modal .device-sheet-icon{color:var(--detail-accent,var(--ui-mint));border-color:color-mix(in srgb,var(--detail-accent,var(--ui-mint)) 55%,#222);box-shadow:inset 0 1px 1px #ffffff45,0 0 11px color-mix(in srgb,var(--detail-accent,var(--ui-mint)) 25%,transparent)}
+html:root:not([data-theme="light"]) #modal .device-reading{border-color:color-mix(in srgb,var(--detail-accent,var(--ui-mint)) 32%,#242424)}
+

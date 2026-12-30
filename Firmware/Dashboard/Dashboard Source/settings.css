@@ -1,0 +1,49 @@
+/* Settings directory: retain the v4.0.6 hero, grouped glass cards and native rows. */
+#app .settings-layout.show-index{display:block;max-width:none;margin:0}
+#app .settings-layout.show-index .settings-navigation{display:block;position:static;max-height:none;overflow:visible;padding:0}
+#app .settings-layout.show-index .settings-content{display:none}
+#app .settings-layout:not(.show-index) .settings-back{display:flex;margin:0 0 12px;align-items:center;gap:9px;font-weight:600;color:var(--ui-mint)}
+#app .settings-navigation .settings-search{box-sizing:border-box;width:100%;height:48px;border-radius:14px;padding:0 16px;background:var(--ui-inset);border:1px solid var(--ui-separator)}
+#app .settings-navigation .settings-system-hero{margin-top:12px;margin-bottom:14px}
+#app .settings-categories{display:grid;gap:20px;margin-top:0}
+#app .settings-family>h4{margin:0 12px 6px;color:var(--ui-secondary);font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+#app .settings-family>div{overflow:hidden;border:1px solid var(--ui-separator);border-radius:var(--ui-radius);background:var(--ui-surface)}
+#app .settings-categories .settings-category{position:relative;display:flex;align-items:center;width:100%;min-height:61px;padding:10px 14px;gap:13px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left}
+#app .settings-categories .settings-category:not(:last-child):before{content:'';position:absolute;bottom:0;left:60px;right:0;height:1px;background:var(--ui-separator)}
+#app .settings-categories .settings-category:after{margin-left:7px;opacity:.7}
+#app .settings-layout.show-index .settings-category.selected{background:transparent;color:var(--ink)}
+#app .settings-categories .settings-category:hover,#app .settings-layout:not(.show-index) .settings-category.selected{background:var(--ui-inset)}
+#app .settings-categories .settings-symbol{width:34px;height:34px;border-radius:11px}
+#app .settings-categories .settings-symbol svg{width:21px;height:21px}
+#app .settings-category .settings-row-text{display:grid;gap:2px;flex:1;min-width:0;font-size:16px;line-height:1.25}
+#app .settings-category .settings-row-text strong{font-weight:650}
+#app .settings-category .settings-row-text small{display:block;font-size:12px;font-weight:400;line-height:1.3;color:var(--ui-secondary)}
+#app [data-settings-category="battery"]{--accent:#36b988}#app [data-settings-category="inverter"]{--accent:#418ce9}#app [data-settings-category="transfer"]{--accent:#28a899}#app [data-settings-category="io"]{--accent:#687fbb}#app [data-settings-category="updates"]{--accent:#828995}
+html:not([data-theme="light"]) #app .settings-categories{background:transparent;box-shadow:none}
+html:not([data-theme="light"]) #app .settings-panel .settings-fields>:is(.field,label.row){background:var(--glass)}
+@media(min-width:721px){#app .settings-layout:not(.show-index){grid-template-columns:minmax(240px,300px) minmax(0,1fr)}}
+@media(max-width:720px){#app .settings-categories .settings-category{min-height:57px}#app .settings-layout:not(.show-index) .settings-navigation{display:none}}
+
+#app .view .sheet.chartbox:has(.concept-history){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#app .concept-history .daily-filters .solstice-choices{background:var(--glass);box-shadow:inset 0 1px 1px #ffffff28,0 4px 12px #0005}
+#app .concept-card{border-radius:17px}#app .concept-history .concept-hero{border-radius:20px}
+#app .hardware-item>div{min-width:0;display:grid;gap:3px;align-content:center} /* Keep installed identity, role and connection readable beside direct actions. */
+#app .hardware-item>div small.private-marker,.private-marker{color:var(--ui-secondary);font-size:12px} /* Mark saved private material without exposing it. */
+#app .device-edit-link,#app .battery-setup-link{margin-top:12px;width:100%;justify-content:space-between} /* Keep setup entry on the same detail-sheet action pattern. */
+
+
+/* Keep the installed and disabled registry groups readable at desktop and phone widths. */
+#app .hardware-group{display:grid;gap:10px;margin-top:20px;min-width:0}
+#app .hardware-group>h4{margin:0 12px;color:var(--ui-secondary);font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+#app .hardware-group-empty{margin:0;padding:12px;color:var(--ui-secondary);font-size:13px}
+#app .hardware-item.is-disabled{opacity:.72}
+#app .settings-panel .hardware-list .hardware-item .hardware-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0}
+#app .settings-panel .hardware-list .hardware-item .hardware-actions .action{min-height:44px;white-space:nowrap}
+#app .settings-panel .hardware-list .hardware-item .hardware-status{color:var(--ui-secondary);font-weight:600}
+@media(max-width:720px){#app .settings-panel .hardware-list .hardware-item{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px}#app .settings-panel .hardware-list .hardware-item>div{grid-column:2}#app .settings-panel .hardware-list .hardware-item .hardware-actions{grid-column:2;justify-content:stretch}#app .settings-panel .hardware-list .hardware-item .hardware-actions .action{flex:1 1 30%;padding-inline:10px}#app .hardware-group>h4{margin-inline:4px}}
+#app .settings-panel .channel-assignment,#hardwareWizard .channel-assignment{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(10.25rem,45%);gap:var(--ui-group-gap);align-items:end;min-width:0} /* Keep channel and terminal choice together across enrollment and edits. */
+#app .settings-panel .channel-assignment{padding:12px 0;border-bottom:1px solid var(--hair)} /* Match the other Wiring rows. */
+#app .settings-panel .channel-assignment>.field,#hardwareWizard .channel-assignment>.field{display:grid;gap:6px;min-width:0;margin:0;padding:0} /* Align selectors below labels of different lengths. */
+#app .settings-panel .channel-assignment select,#hardwareWizard .channel-assignment select{width:100%;min-width:0} /* Fit the same pair in a phone row. */
+.channel-assignment:has(>.field:first-child option[value="0"]:checked)>.field:last-child:not(:first-child){display:none!important} /* None has no terminal to describe. Keep the saved choice for reassignment. */
+@media(max-width:359px){#app .settings-panel .channel-assignment,#hardwareWizard .channel-assignment{grid-template-columns:minmax(0,1fr)}} /* Keep the full descriptions readable on narrow screens. */

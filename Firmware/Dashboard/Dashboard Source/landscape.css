@@ -1,0 +1,149 @@
+/* Solstice's dusk skyline fits into the trailing side of the energy cards. */
+ :root{
+  --skyline:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20360%20160'%3E%3Cdefs%3E%3CradialGradient%20id='halo'%3E%3Cstop%20stop-color='%23ffdc9b'%20stop-opacity='.65'/%3E%3Cstop%20offset='1'%20stop-color='%23f7a47e'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='lake'%20x2='0'%20y2='1'%3E%3Cstop%20stop-color='%234d9681'/%3E%3Cstop%20offset='1'%20stop-color='%2309251f'/%3E%3C/linearGradient%3E%3Cpath%20id='fir'%20d='M0%200l-3%209%201-1-3%208%202-1-4%2010h6v4h2v-4h6l-4-10%202%201-3-8%201%201z'/%3E%3C/defs%3E%3Ccircle%20cx='235'%20cy='74'%20r='100'%20fill='url(%23halo)'/%3E%3Cg%20stroke='%23ffe9b7'%20stroke-linecap='round'%20opacity='.24'%3E%3Cpath%20d='M235%2074L126%205M235%2074L191%200M235%2074L260%200M235%2074L347%200M235%2074L360%2043M235%2074L109%2050'%20stroke-width='2'/%3E%3C/g%3E%3Ccircle%20cx='235'%20cy='74'%20r='31'%20fill='url(%23halo)'/%3E%3Ccircle%20cx='235'%20cy='74'%20r='26'%20fill='%23fff0bb'/%3E%3Cpath%20fill='%2380a1af'%20d='M0%2098l66-34%2042%2021%2042-19%2022%2013%2020-10%2029%2020%2023-5%2024-22%2012%206%2034-36%2046%2024v70H0Z'/%3E%3Cpath%20fill='%23c0d7cf'%20d='M266%2076l15-9%2033-35%2026%2014-17-4%203%208-13-9-14%2020-1-8zM118%2080l32-14%2022%2013-20-7-7%206%201-6z'/%3E%3Cpath%20fill='%23487684'%20d='M0%2060l54%2012%2035-34%2012%2012%207-3%2042%2037%2019-4%2029%2014%2015%203%2018%204%2034-12%2023-1%2041-29%2031%2016v55H0Z'/%3E%3Cpath%20fill='%239cc2c5'%20d='M55%2071l34-33%2012%2012%207-3%2026%2023-26-15-6%206-12-14-4%2012-3-7Z'/%3E%3Cpath%20fill='%23255260'%20d='M0%2078l29-8%2022%207%2021-7%2058%2029%2028-5%2058%2015%2032-2%2052-20%2019-1%2041-28v70H0Z'/%3E%3Cpath%20fill='url(%23lake)'%20d='M0%20111h360v49H0z'/%3E%3Cpath%20fill='none'%20stroke-linecap='round'%20stroke='%23ffe5b6'%20opacity='.86'%20d='M219%20112h30m-26%203h21m-14%203h24m-32%203h18m-13%204h22m-19%205h10m-18%205h20m-10%204h7'/%3E%3Cpath%20fill='%23173141'%20d='M0%2072l73%2018%2046%2016%2070%208-60%204%2032%206%2019%201%2033%2016-20%2019H0zm360%2011-35%2011-33%2020-23%204%2042%202%2049-8z'/%3E%3Cg%20fill='%230e2633'%3E%3Cpath%20d='M0%20109l95%2010%2092%2027%2039%2014H0zm360%201-34%205-33%2020-46%2016-42%209h155z'/%3E%3Cuse%20href='%23fir'%20transform='translate(340%2042)%20scale(3.4)'/%3E%3Cuse%20href='%23fir'%20transform='translate(314%2074)%20scale(2.4)'/%3E%3Cuse%20href='%23fir'%20transform='translate(294%20105)%20scale(1.4)'/%3E%3Cuse%20href='%23fir'%20transform='translate(279%20113)%20scale(1.3)'/%3E%3Cuse%20href='%23fir'%20transform='translate(266%20126)%20scale(.95)'/%3E%3Cuse%20href='%23fir'%20transform='translate(156%20100)%20scale(1.7)'/%3E%3Cuse%20href='%23fir'%20transform='translate(179%20125)%20scale(1.1)'/%3E%3C/g%3E%3C/svg%3E");
+  --tint:color-mix(in srgb,var(--ui-mint) 13%,var(--ui-surface));--rim:inset 0 1px 0 #fff1;
+ }
+ 
+ html[data-theme="light"]{--rim:inset 0 1px 0 #fff9;--ui-surface:#fff;--ui-inset:#edf1f5}
+ body:not(.reading-health){background:var(--ui-page)}
+ html[data-theme="light"] body:not(.reading-health){background:var(--ui-page)}
+ .app-toolbar #nav:not([hidden]){border-radius:28px;box-shadow:var(--rim),0 6px 24px #0002;background:color-mix(in srgb,var(--ui-elevated) 94%,transparent)}
+ .app-toolbar #nav button[aria-current="page"]{border-radius:24px;background:var(--tint);color:var(--ui-mint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ui-mint) 13%,transparent)}
+ .app-toolbar #nav button{border-radius:24px;transition:color .15s,background-color .18s}
+ .app-toolbar .logo{color:var(--ui-mint)}
+ .app-toolbar .brand b{letter-spacing:-.04em;font-weight:680}
+ #app .view .page-heading h1,#app .commanddeck .page-heading h1{font-size:clamp(2rem,2.75vw,2.35rem);letter-spacing:-.045em;font-weight:700;line-height:1.1}
+ #app .view :is(.sheet,.history-graph,.overview-quick,.power-flow-stack,.settings-family>div,.control-tiles>.quick-item,.overview-summary){box-shadow:var(--rim);border-radius:20px}
+ #app .commanddeck .overview-summary>.energy-now,#app .battery-panels>.battery-hero,#app .solar-workspace .solar-lead{position:relative;isolation:isolate;overflow:hidden;background:var(--glass)}
+ #app .energy-now:after,#app .battery-hero:after,#app .solar-lead:after{content:"";position:absolute;inset:0 0 0 auto;z-index:-1;width:52%;pointer-events:none;background:var(--skyline) right bottom/cover no-repeat;mask-image:linear-gradient(to right,transparent 0%,#0004 23%,#000 67%)}
+ #app .energy-now:after{width:min(100%,245px);background-size:100% 100%;mask-image:linear-gradient(to right,transparent 12%,#0003 40%,#000 80%)}
+ #app .energy-now .now-head,#app .energy-now dl{position:relative;z-index:1}
+ #app .energy-now .now-reading,#app .battery-pack-power strong,#app .solar-now strong{font-variant-numeric:tabular-nums;letter-spacing:-.045em;font-weight:650}
+ #app .energy-now .now-reading{overflow-wrap:anywhere}
+ #app .energy-now .reserve-gauge .gauge-track,#app .battery-hero .gauge-track{stroke:color-mix(in srgb,var(--ui-secondary) 15%,transparent)}
+ #app .reserve-gauge .gauge-ticks{stroke:var(--ui-secondary);opacity:.55;stroke-dasharray:1 8.048;stroke-width:4}
+ #app .reserve-gauge .gauge-fill{stroke-width:12}
+ #app .overview-summary .ledger-item{appearance:none;font:inherit;text-align:left;cursor:pointer;min-height:44px;justify-content:flex-start}
+ #app .overview-summary .ledger-item>span{display:flex;align-items:center;gap:7px;color:var(--ui-secondary);font-size:.8125rem;font-weight:550}
+ #app .overview-summary .ledger-item>span:after{content:"";width:5px;height:5px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+ #app .overview-summary .ledger-item>strong small{color:var(--ui-secondary);font-size:.75rem}
+ #app #busboard .map-device .object,#app #busboard .junction-mark{background:linear-gradient(145deg,color-mix(in srgb,var(--device-color,var(--ui-mint)) 22%,var(--ui-surface)),color-mix(in srgb,var(--device-color,var(--ui-mint)) 7%,var(--ui-surface)));box-shadow:inset 0 1px 0 #ffffff20,inset 0 0 0 1px color-mix(in srgb,var(--device-color,var(--ui-mint)) 15%,transparent)}
+ #app #busboard .stage-heading .system-link{font-weight:550;letter-spacing:-.012em}
+ #app .battery-hero:after{width:min(47%,540px);mask-image:linear-gradient(to right,transparent,#0008 70%,#000),linear-gradient(to bottom,transparent 14%,#000 68%);mask-composite:intersect}
+ #app .battery-cells .cell{justify-content:center;align-items:start;gap:5px;padding:14px;min-height:76px;text-align:left;box-shadow:none}
+ #app .battery-cells .cell:before{height:3px;width:var(--level);background:var(--ui-mint);border-radius:3px}
+ #app .battery-cells .cell span{order:-1;color:var(--ui-secondary)}
+ #app .battery-cells .cell b{font-size:clamp(1rem,1.6vw,1.375rem);font-weight:620;letter-spacing:-.03em}
+ #app .solar-lead:after{background-size:auto 100%;width:56%;opacity:.72;mask-image:linear-gradient(to right,transparent 0%,#000 92%)}
+ #app .solar-device-list .solar-yield small{font-size:.75rem}
+ #app .solar-device-list .solar-output strong{font-weight:620}
+ #app .history-graph .daily-column .bar{background:linear-gradient(180deg,var(--ui-mint),color-mix(in srgb,var(--ui-mint) 54%,var(--ui-surface)));}
+ #app .history-graph .daily-column.on{background:var(--tint);border-radius:8px}
+ #app .history-graph .daily-column.on .bar{background:var(--ui-mint);outline:2px solid var(--ink);outline-offset:1px}
+ #app .history-graph .daily-column.on .bar:empty{min-height:0}
+ #app .history-graph h3,.modal .device-sheet-heading h2,#app .quick-item h3{letter-spacing:-.025em}
+ #app [data-settings-category="network"],[data-symbol="inverter"],[data-symbol="loads"]{--accent:#62adff}
+ #app [data-settings-category="charging"],#app [data-settings-category="generator"],[data-symbol="solar"],[data-symbol="generator"]{--accent:#ffbd55}
+ #app [data-settings-category="temperature"],[data-symbol="charger"],[data-symbol="heater"]{--accent:#ff8e78}
+ #app [data-settings-category="devices"],#app [data-settings-category="logging"],[data-symbol="system"],[data-symbol="renogy"]{--accent:#bc9cfa}
+ #app .quick-item .accessory-symbol,.modal .device-sheet-icon{background:color-mix(in srgb,var(--accent,var(--ui-mint)) 16%,var(--ui-surface));color:var(--accent,var(--ui-mint));box-shadow:var(--rim)}
+ html[data-theme="light"] :is(.quick-item .accessory-symbol,.modal .device-sheet-icon){color:color-mix(in srgb,var(--accent,var(--ui-mint)) 58%,#16242b)!important}
+ #app .settings-category.selected{background:var(--tint);color:var(--ink)}
+ #app .control-tiles .quick-item:has(.quick-primary button[aria-checked=true]){border-color:color-mix(in srgb,var(--ui-mint) 28%,transparent);background:var(--glass)}
+ #app .quick-power-switch[data-unknown] .quick-switch-track{background:transparent;border-style:dashed}
+ #app .quick-choices .quick-switch-track{transition:background-color .18s ease,border-color .18s ease}
+ #app .quick-choices .quick-switch-track:before{transition:transform .2s ease}
+ .modal .device-sheet-heading .device-sheet-icon{border-radius:14px}
+ .modal .device-group .rows .row b{font-variant-numeric:tabular-nums}
+ @media(min-width:1080px){#app .commanddeck .overview-summary{overflow:hidden}#app .commanddeck .overview-summary>.energy-now{border-radius:0}#app .commanddeck .overview-quick .quick-item h3 .accessory-symbol{display:inline-grid;flex:none}#app .commanddeck .overview-quick .quick-item h3{display:flex;align-items:center;gap:8px}}
+ @media(max-width:799px){#app .solar-workspace .solar-lead{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:baseline;padding-bottom:18px}#app .solar-lead strong{font-size:clamp(1.35rem,5.5vw,2.125rem)}#app .solar-lead .solar-symbol{display:none}}
+ @media(max-width:720px){#app .commanddeck .overview-summary>.energy-now{padding:16px 16px 10px}#app .energy-now:after{width:48%;background-size:auto 100%;opacity:.8;mask-image:linear-gradient(to right,transparent 8%,#000 100%),linear-gradient(to bottom,#000 52%,transparent 86%);mask-composite:intersect}#app .battery-hero:after{display:none}#app .battery-panels>.battery-hero{background:var(--glass)}}
+ @media(prefers-reduced-motion:no-preference){.control-tiles .quick-item,.ledger-item,.map-device .object{transition:background-color .18s ease,transform .16s ease}.ledger-item:active,.map-device:active .object{transform:scale(.97)}}
+ @media(prefers-reduced-motion:reduce){#app .quick-choices .quick-switch-track,#app .quick-choices .quick-switch-track:before,.app-toolbar #nav button{transition:none}}
+ @media(forced-colors:active),(prefers-contrast:more){#app :is(.energy-now,.solar-lead,.battery-hero):after{display:none}#app .view :is(.sheet,.history-graph,.overview-quick,.power-flow-stack,.control-tiles>.quick-item){border:1px solid currentColor}}
+ @media(min-width:1080px){
+  .shell .app-toolbar{background:color-mix(in srgb,var(--ui-surface) 82%,transparent);backdrop-filter:blur(22px);border:0;border-radius:0 0 20px 20px;padding-inline:16px}
+  #app .commanddeck{min-height:min(calc(100svh - 88px),1040px)}
+  #app .commanddeck .power-flow-stack,#app .commanddeck .overview-quick,#app #busboard>.scene{display:flex;flex-direction:column}
+  #app .commanddeck #busboard,#app #busboard>.scene,#app .commanddeck .quick-equipment{flex:1}
+  #app #busboard .dc-flow-extension{flex:3 0 auto;}
+  #app #busboard .ac-flow-extension{flex:1 0 auto;}
+  #app .commanddeck .quick-equipment{grid-auto-rows:1fr}
+  #app .commanddeck .overview-quick .quick-item>.quick-feedback,#app .commanddeck .overview-quick .quick-item:has(.quick-primary)>.quick-feedback{padding-left:28px}
+  #app .commanddeck .overview-quick>.quick-equipment .quick-item h3 .accessory-detail{gap:8px}
+  #app .commanddeck .overview-quick>h2{padding:10px 14px}
+  #app .commanddeck #busboard>.stage-heading .system-link{font-size:.8125rem;color:var(--ui-secondary)}
+ }
+ @media(min-width:1080px) and (min-height:790px){
+  #app .commanddeck .overview-summary>.energy-now{padding:14px 18px;gap:0 16px}
+  #app .commanddeck .energy-now>.reserve-gauge{width:clamp(94px,11vh,122px)}
+  #app .commanddeck .energy-now:after{width:50%;background-size:cover}
+  #app .commanddeck .overview-energy{padding:12px 18px;gap:7px}
+  #app .commanddeck .now-reading{font-size:2.5rem}
+  #app #busboard .dc-flow-extension{padding-block:8px 16px;row-gap:clamp(16px,2.6vh,42px)}
+  #app #busboard .ac-flow-extension{padding-block:8px 12px;row-gap:12px}
+  #app .commanddeck .overview-quick .quick-item{margin-inline:16px}
+  #app .commanddeck .overview-quick .quick-item h3{font-size:1rem}
+ }
+ @media(min-width:1080px) and (max-height:789px){#app .commanddeck .quick-equipment{grid-auto-rows:auto;align-content:stretch}#app .commanddeck .overview-quick{display:block}#app .commanddeck .overview-quick>h2{padding-block:5px}#app .commanddeck .overview-summary .ledger-item{min-height:44px}#app .commanddeck .overview-quick .quick-item:has(.quick-primary),#app .commanddeck .overview-quick .quick-item{padding-block:0}#app .commanddeck .overview-quick .quick-item h3 .accessory-symbol{display:none}#app .commanddeck .overview-quick .quick-item>.quick-feedback,#app .commanddeck .overview-quick .quick-item:has(.quick-primary)>.quick-feedback{padding-left:0}}
+ /* Power flow shares one continuous surface from the DC sources to the AC loads. */
+#app .commanddeck .power-flow-stack{border:1px solid var(--ui-separator);border-radius:23px;background:var(--ui-surface)}
+#app #busboard{--flow-ground:#050505;--flow-ink:#ebf5f8;--flow-quiet:#a7b9c6;--flow-grid:#ffffff10;--hub:#84efd0;--dial:46px;color:var(--flow-ink);background:radial-gradient(circle,var(--flow-grid) .85px,transparent 1px) center/16px 16px,var(--flow-ground);border-radius:inherit}
+html[data-theme="light"] #app #busboard{--flow-ground:#f8fbfd;--flow-ink:#15252e;--flow-quiet:#445866;--flow-grid:#27415e16;--hub:#08755f;background:radial-gradient(ellipse 62% 56% at 50% 40%,#bdeee940,transparent),radial-gradient(circle,var(--flow-grid) .85px,transparent 1px) center/16px 16px,var(--flow-ground)}
+#app .commanddeck #busboard>.stage-heading{border-bottom:1px solid var(--ui-separator);background:color-mix(in srgb,var(--flow-ground) 74%,var(--ui-surface));padding-inline:18px}
+#app .commanddeck #busboard>.stage-heading h2{font-size:1.125rem;letter-spacing:-.025em;color:var(--flow-ink)}
+#app #busboard :is(.map-device,.junction,.map-device strong,.map-device em,.map-device .flow-reading,.junction>span:not(.junction-mark),.junction em){background:transparent;box-shadow:none;border:0}
+#app #busboard .circuit-heading{font-size:.75rem;font-weight:600;color:var(--flow-quiet);letter-spacing:.015em;gap:9px}
+#app #busboard .circuit-heading:before{content:"";width:18px;height:10px;background:linear-gradient(var(--hub),var(--hub)) 0 1px/100% 1.5px no-repeat,repeating-linear-gradient(90deg,var(--hub) 0 4px,transparent 4px 7px) 0 7px/100% 1.5px no-repeat}
+#app #busboard .ac-flow-extension .circuit-heading:before{background:#69b9f8;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 10'%3E%3Cpath d='M0 5Q4.5-3 9 5T18 5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #busboard .map-device{--signal:var(--device-color,#aac3d5);color:var(--flow-ink);position:relative;gap:3px;cursor:pointer}
+#app #busboard .map-device strong,#app #busboard .junction>span:not(.junction-mark){color:var(--flow-ink);font-size:.875rem;line-height:1.18;font-weight:600}
+#app #busboard .map-device em,#app #busboard .map-device .flow-reading,#app #busboard .junction em{color:var(--flow-quiet);font-size:.8125rem;font-weight:500;line-height:1.2}
+#app #busboard .map-device .flow-watts{font-size:1.1rem;line-height:1.13;font-weight:670;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--flow-ink)}
+#app #busboard .map-device[data-producing] .flow-watts{color:color-mix(in srgb,var(--signal) 76%,var(--flow-ink))}
+#app #busboard .map-device .object,#app #busboard .junction-mark{position:relative;display:grid;place-items:center;width:var(--dial);height:var(--dial);margin:0 auto 3px;border-radius:50%;color:var(--signal,var(--hub));background:radial-gradient(ellipse at 42% 0%,color-mix(in srgb,currentColor 22%,var(--flow-ground)),var(--flow-ground) 95%);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent),inset 0 1px 2px #ffffff1a,0 3px 6px #0002}
+#app #busboard .map-device .object .icon-glyph,#app #busboard .junction-mark .icon-glyph{width:56%;height:56%;stroke:currentColor;filter:none}
+#app #busboard .map-device[data-producing] .object,#app #busboard .ac-flow-map-device.selected .object{box-shadow:inset 0 0 0 1.5px currentColor,0 0 0 4px color-mix(in srgb,currentColor 9%,transparent),0 0 22px color-mix(in srgb,currentColor 17%,transparent)}
+#app #busboard .map-device[data-idle] .object{background:var(--flow-ground);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 38%,transparent)}
+#app #busboard .dc-flow-extension>.junction{padding:0;gap:0;position:relative;justify-self:center;align-items:center}
+#app #busboard .dc-flow-extension>.junction>.junction-mark{width:calc(var(--dial) + 22px);height:calc(var(--dial) + 22px);margin:0;background:radial-gradient(circle at 50% 24%,#4ab99d4a,transparent 80%),var(--flow-ground);box-shadow:inset 0 0 0 1.5px var(--hub),inset 0 0 0 6px var(--flow-ground),inset 0 0 0 7px color-mix(in srgb,var(--hub) 38%,transparent),0 0 0 6px color-mix(in srgb,var(--hub) 9%,transparent),0 0 40px #37ebc336}
+#app #busboard .dc-flow-extension>.junction .icon-glyph{width:43%;height:43%;transform:translateY(-6px)}
+#app #busboard .dc-flow-extension>.junction>span{position:absolute;bottom:21%;left:0;width:100%;font-size:.625rem;line-height:1;font-weight:650;letter-spacing:.02em;pointer-events:none;text-align:center;color:var(--hub)}
+#app #busboard .ac-flow-switch .junction-mark{--signal:var(--hub);width:calc(var(--dial) + 4px);height:calc(var(--dial) + 4px)}
+#app #busboard .ac-flow-switch.fault .junction-mark{--signal:#ff827e}
+#app #busboard .ac-flow-switch.fault em{color:var(--ink)}
+#app #busboard .ac-source-b>.ac-source-nodes{gap:10px}
+html[data-theme="light"] #app #busboard .map-device{--signal:color-mix(in srgb,var(--device-color,#8293a2) 56%,#001928)}
+@media(min-width:1080px){
+ #app #busboard .dc-flow-extension>.sourcebank .solar-chargers>.map-device,#app #busboard .dc-flow-extension>.sinkbank>.map-device{display:grid;grid-template-columns:var(--dial) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;justify-items:start;gap:2px 11px;max-width:190px;min-height:64px;padding:7px 10px;text-align:left;border:1px solid var(--ui-separator);border-radius:20px;background:color-mix(in srgb,var(--flow-ground) 70%,var(--ui-inset));box-shadow:inset 0 1px 0 #ffffff08,0 4px 12px #0001}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device>.object{grid-area:1/1/4/2;}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device>:is(strong,em,.flow-reading){grid-column:2;min-width:0;overflow-wrap:anywhere}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device>strong{color:var(--flow-quiet);}
+ 
+ #app #busboard .dc-flow-extension .local-bank .object{margin:0}
+ #app #busboard .dc-flow-extension .local-bank .map-device{column-gap:12px}
+ #app #busboard .ac-flow-extension .sinkbank>.map-device{max-width:165px;width:100%}
+ #app #busboard .ac-flow-extension .ac-source-nodes .object{margin:0}
+ #app #busboard .ac-flow-extension .ac-source-nodes>.map-device{max-width:175px}
+ #app #busboard .ac-flow-extension .ac-source-nodes .map-device em{font-size:.8125rem}
+ #app #busboard .dc-flow-extension{align-content:space-around;row-gap:clamp(16px,3.4vh,55px)}
+ #app #busboard .ac-flow-extension{align-content:space-evenly}
+}
+@media(min-width:1080px) and (max-height:789px){#app #busboard{--dial:40px}#app #busboard .dc-flow-extension{padding-block:4px 9px}#app #busboard .ac-flow-extension{row-gap:5px;padding-block:4px 8px}#app #busboard .ac-source-b>.ac-source-nodes{gap:4px}}
+@media(max-width:720px){
+ #app #busboard{--dial:42px;--flow-gutter:6px}
+ #app .commanddeck #busboard>.stage-heading{padding:12px 14px 0;gap:0}
+ #app #busboard .map-device strong,#app #busboard .junction>span:not(.junction-mark){font-size:.8125rem}
+ #app #busboard .map-device .flow-watts{font-size:.9375rem}
+ #app #busboard .map-device em,#app #busboard .map-device .flow-reading:not(.flow-watts){font-size:.75rem}
+ #app #busboard .dc-flow-extension>.junction>span{font-size:.625rem}
+ #app #busboard .dc-flow-extension,#app #busboard .ac-flow-extension{margin-inline:10px;padding-inline:0}
+
+}
+@media(hover:hover){#app #busboard .map-device:hover .object,#app #busboard .ac-flow-switch:hover .junction-mark{filter:brightness(1.18);box-shadow:0 0 0 2px currentColor,0 0 20px color-mix(in srgb,currentColor 20%,transparent)}}
+@media(forced-colors:active){#app #busboard .map-device .object,#app #busboard .junction-mark{border:1px solid CanvasText}}
+#app #busboard .ac-flow-extension{padding-bottom:22px}
+ @media(min-width:1080px) and (max-height:789px){#app #busboard .ac-flow-extension{padding-bottom:16px}}
+ @media(max-width:720px){#app #busboard .ac-flow-extension{padding-bottom:18px}}
+ @media(min-width:1080px){#app #busboard .dc-flow-extension>.sinkbank>.map-device,#app #busboard .dc-flow-extension>.sourcebank .solar-chargers>.map-device{align-self:stretch}}
+ 

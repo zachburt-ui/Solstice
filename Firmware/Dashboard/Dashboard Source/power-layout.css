@@ -1,0 +1,89 @@
+/* Power-flow layout revision: clear three-zone structure, no device overlap,
+ * and a reserved center column for the DC bus. Canvas paths route through
+ * dedicated upper/lower lanes instead of crossing the device labels. */
+.busboard{min-height:650px;padding-top:0}
+.sourcebank,.sinkbank{left:42px;right:42px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:24px;z-index:4}
+
+.sinkbank{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.sourcebank:has(.map-device:nth-of-type(4)){grid-template-columns:repeat(4,minmax(0,1fr));top:78px;row-gap:0}
+.sourcebank:has(.map-device:nth-of-type(4)) .map-device{flex-basis:auto}
+.junction{z-index:5;background:rgba(3,5,6,.74);border:1px solid #b5cbea22;box-shadow:0 0 0 9px #03040580,0 14px 40px #0008}
+.junction-mark{margin-bottom:7px}
+.junction small{display:block;margin-top:6px;color:#7d8ca1;font-size:8px;letter-spacing:.05em;text-transform:none}
+
+
+
+.stage-heading span{letter-spacing:.04em}
+.logo{background:#050607;color:#d9e7e5;border:1px solid #b5cbea2c;box-shadow:inset 0 1px 1px #ffffff12,0 8px 22px #0008}
+@media(max-width:760px){.sourcebank,.sinkbank{left:16px;right:16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+/* Mobile map alignment contract: each device owns one equal grid cell, the
+ * odd third charger is centered, and every icon frame stays the same size. */
+.sourcebank,.sinkbank{justify-items:center;grid-auto-rows:auto}.sourcebank .map-device,.sinkbank .map-device{width:100%;max-width:170px;justify-self:center;align-self:start}.sourcebank:has(.map-device:nth-of-type(4)) .object{width:64px;height:64px}.sourcebank:has(.map-device:nth-of-type(4)) .reading{font-size:26px}
+@media(max-width:760px){.sinkbank .map-device:last-child:nth-child(odd of .map-device){grid-column:1/-1}.sourcebank:has(.map-device:nth-of-type(4)) .object{width:59px;height:59px}.sourcebank:has(.map-device:nth-of-type(4)) .reading{font-size:22px}}
+/* Keep the measured DC bus in its own middle lane. The sink bank stays at
+ * the bottom even when an optional inverter branch is present, so the
+ * Camper DC loads node cannot occupy the bus junction zone. */
+.sourcebank{top:78px;bottom:auto}
+.sinkbank{top:auto;bottom:100px}
+.junction{top:48%;max-width:240px}
+@media(max-width:760px){
+  .busboard{min-height:660px}
+  .sourcebank{top:72px}
+  .sinkbank{top:auto;bottom:112px}
+  .junction{top:44%;min-width:168px;max-width:210px}
+  .sourcebank:has(.map-device:nth-of-type(4)){grid-template-columns:repeat(2,minmax(0,1fr));top:56px;row-gap:4px}
+  .sourcebank:has(.map-device:nth-of-type(4)) .map-device{max-width:140px}
+  .busboard:has(.sourcebank .map-device:nth-of-type(3)) .junction{top:56%}
+}
+@media(max-width:420px){
+  .busboard{min-height:660px}
+  .sinkbank{bottom:116px}
+  .junction{top:43%;min-width:154px;max-width:190px}
+}/* Settings are grouped by purpose so identities, commands, local I/O, SOC
+ * policy, and generator timing remain scannable on desktop and narrow screens. */
+.settings-form{display:grid;gap:16px}
+
+
+
+
+.settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.settings-fields .wide{grid-column:1/-1}
+.settings-fields .row{min-height:50px}
+
+@media(max-width:720px){.settings-fields{grid-template-columns:minmax(0,1fr)}.settings-fields .wide{grid-column:auto}}.history-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px;margin-bottom:18px;padding-bottom:17px;border-bottom:1px solid #ffffff0b}
+.history-controls label,.parameter-control{display:grid;gap:6px;color:#a7b7c8;font-size:11px}.history-actions{display:flex;gap:8px;align-items:end}.history-actions .action{flex:1}
+.history-controls select{min-height:44px;font-size:14px}
+.trend-select select{border-left:1px solid var(--hair)}.trend-range{display:grid;gap:6px;color:#a7b7c8;font-size:11px;min-width:170px}.trend-range select{min-height:44px}
+.history-controls .action{min-height:44px;white-space:nowrap}
+@media(max-width:720px){.history-controls{grid-template-columns:minmax(0,1fr)}.history-controls .action{width:100%}.history-actions{display:grid;grid-template-columns:minmax(0,1fr)}.history-actions .action{width:100%;white-space:normal}}/* Unified device glyph contract: all generated icons share one 24x24 viewBox,
+ * rounded geometry, one stroke width, and semantic accent colours. */
+:root{--icon-stroke-width:1.5;--icon-neutral:#c5d7e7;--icon-bus:#9ce4c8}
+.icon-glyph{width:38px;height:38px;fill:none;stroke:var(--icon-neutral);stroke-width:var(--icon-stroke-width);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 5px #0008)}
+.map-device .icon-glyph{stroke:var(--device-color,var(--icon-neutral));stroke-width:var(--icon-stroke-width)}
+.map-device[data-device="inverter"]{--device-color:#54a5ff}.ac-flow-extension .map-device[data-ac-kind="line_power"]{--device-color:#f495bd}.ac-flow-extension .map-device[data-ac-kind="generator"]{--device-color:#b6cf98}.ac-flow-extension .map-device[data-ac-kind="load"]{--device-color:#54a5ff}
+.junction-mark .icon-glyph{filter:drop-shadow(0 1px 3px #0008)}/* The DC bus is a compact device object, not a large badge. Its busbar
+ * glyph keeps the same object frame as every source and load icon. */
+.junction{min-width:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.junction-mark{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#111512,#030404 72%);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 1px #ffffff18,inset 0 -2px 5px #000,0 14px 24px #000;}
+.junction-mark .icon-glyph{width:38px;height:38px;stroke:var(--icon-bus);stroke-width:var(--icon-stroke-width);filter:drop-shadow(0 2px 5px #0008)}/* Keep modal close controls visible on every theme and viewport. */
+.close{position:relative;display:inline-grid;place-items:center;color:#f4f7f4;background:#1b2424;border:1px solid #d6eee533;box-shadow:inset 0 1px #ffffff18,0 4px 14px #0008}
+.close:hover{background:#2a3735;color:#ffffff}
+.close::before,.close::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 0 5px #0008}
+.close::before{transform:translate(-50%,-50%) rotate(45deg)}
+.close::after{transform:translate(-50%,-50%) rotate(-45deg)}.chart-tools{display:grid;gap:12px}/* Focused mobile visibility contract: smaller device frames keep the iPhone map readable. */
+@media(max-width:760px){.map-device .object{width:48px;height:48px;border-radius:14px}.map-device .icon-glyph{width:28px;height:28px}.map-device strong{max-width:150px}}
+@media(max-width:420px){.map-device .object{width:44px;height:44px;border-radius:13px}.map-device .icon-glyph{width:26px;height:26px}.map-device strong{max-width:130px}}
+/* Final mobile sizing wins over the frozen desktop icon registry above. */
+@media(max-width:760px){.map-device .object,.junction-mark{width:42px;height:42px;border-radius:12px}.map-device .icon-glyph,.junction-mark .icon-glyph{width:24px;height:24px}}
+@media(max-width:420px){.map-device .object,.junction-mark{width:38px;height:38px;border-radius:11px}.map-device .icon-glyph,.junction-mark .icon-glyph{width:22px;height:22px}}
+.history-tabs,.history-ranges{display:flex;gap:5px;flex-wrap:wrap}.history-tabs{margin-bottom:16px}.history-tabs button,.history-ranges button{min-height:40px;padding:9px 14px;border:1px solid var(--hair);border-radius:10px;background:#ffffff08;color:var(--muted)}.history-tabs button.on,.history-ranges button.on{background:#dcebe4;color:#10201a}.history-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:14px}.history-stat{padding:15px;border:1px solid var(--hair);border-radius:14px;background:#ffffff05}.history-stat span{display:block;color:var(--muted);font-size:10px}.history-stat b{display:block;margin-top:5px;font-size:22px;font-variant-numeric:tabular-nums}.history-day{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(4,minmax(75px,1fr));gap:10px;padding:13px;border:1px solid var(--hair);border-radius:13px;background:#ffffff04}.history-day span{color:var(--muted);font-size:10px}.history-day b{display:block;color:var(--ink);font-size:13px}
+.daily-scope{display:grid;gap:6px;max-width:330px;margin-bottom:16px;color:var(--muted);font-size:11px}.daily-chart{display:flex;align-items:end;border-bottom:1px solid var(--hair);overflow-x:auto}.daily-column{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:stretch;background:none;border:0;color:var(--muted);cursor:pointer}.daily-column .bar{border-radius:5px 5px 2px 2px;overflow:hidden;display:flex;flex-direction:column-reverse;background:#9ce4c8;box-shadow:0 0 16px #9ce4c824}.daily-column .bar i{display:block;width:100%}.daily-column .bar .bulk{background:#83f5cf}.daily-column .bar .absorption{background:#e3e9e5}.daily-column .bar .float{background:#59b67e}.daily-column.on .bar{outline:2px solid #e7eee8;outline-offset:3px}.daily-column small{white-space:nowrap}.daily-detail{margin-top:16px}.chart{touch-action:none}.chart-inspect{min-height:44px}.history-empty{padding:28px;text-align:center;color:var(--muted)}@media(max-width:720px){.history-day{grid-template-columns:repeat(2,minmax(0,1fr))}.history-toolbar{align-items:stretch}.history-toolbar>*{width:100%}.daily-chart{height:250px}.daily-column{min-width:30px}}
+
+.history-graphs{display:grid;gap:22px}.history-graph{min-width:0;border:1px solid var(--hair);border-radius:16px;padding:18px;background:#ffffff03}.history-graph header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.history-graph h3{margin:0 0 12px;font-size:18px}.history-graph header span,.history-zone,.history-note,.daily-day-heading span{font-size:12px;color:var(--muted)}.daily-scaled{display:grid;grid-template-columns:66px minmax(0,1fr);margin:28px 0 18px}.daily-axis{position:relative;height:210px;margin:0 0 30px}.daily-axis span{position:absolute;right:8px;transform:translateY(50%);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.daily-chart{height:240px;padding:0 6px 30px;gap:10px;background:repeating-linear-gradient(to top,transparent 0,transparent 51px,#ffffff12 51px,#ffffff12 52.5px);border-left:1px solid var(--hair);overflow-y:hidden}.daily-column{position:relative;min-width:62px;gap:0;padding:0;height:210px}.daily-column small{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);font-size:11px}.daily-value{position:absolute;bottom:calc(var(--bar-level) + 5px);left:50%;transform:translateX(-50%);font-size:11px;margin-bottom:0;font-variant-numeric:tabular-nums}.daily-column .bar{flex-shrink:0;background:var(--accent,#9ce4c8);min-height:0}.daily-day-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:14px}.daily-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:20px}.daily-device-detail{min-width:0}.daily-device-detail h4{margin:16px 0 8px}.daily-device-detail .row{font-size:12px}.history-graph .chart{width:100%;height:300px;display:block;margin:10px 0}.history-graph .history-toolbar{margin:8px 0 0;gap:7px}.history-graph .action{font-size:11px;padding:7px 10px}.history-toolbar input[type=date]{background:var(--panel,#121819);color:var(--ink);border:1px solid var(--hair);padding:10px;border-radius:8px}.history-graph .chart-inspect{font-size:12px;line-height:1.65}.history-zone{white-space:nowrap}.history-graph .legend{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.history-graph{padding:12px}.daily-scaled{grid-template-columns:56px minmax(0,1fr)}.daily-axis span{font-size:10px;right:5px}.daily-detail-grid{grid-template-columns:1fr}.history-graph .history-toolbar>*{width:auto}.history-graph header span{max-width:100%}.history-toolbar .daily-scope{margin-bottom:5px}.history-graph .chart{height:280px}}
+
+.daily-details{margin-top:12px}.daily-details summary{cursor:pointer;color:var(--muted);font-size:12px;padding:10px 0}.history-graph .legend button,.legend [data-history-legend]{background:transparent;color:var(--ink);border:1px solid var(--hair);border-radius:7px;padding:7px;font-size:11px;cursor:pointer}.legend [data-history-legend] i{display:inline-block;width:12px;height:3px;margin-right:5px;background:var(--legend-color);vertical-align:middle}.legend [data-history-legend].off{opacity:.4}.history-toolbar:has(#equipmentRange){display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px}.history-toolbar:has(#equipmentRange) .daily-scope{min-width:0;max-width:none}.history-toolbar:has(#equipmentRange) input{min-width:0;width:100%}.history-toolbar:has(#equipmentRange) #equipmentRefresh{grid-column:1/-1}.row b{min-width:0}
+
+@media(min-width:1100px){.history-graphs{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.history-graph .chart{height:330px}.history-toolbar:has(#equipmentRange){grid-template-columns:220px 220px auto auto auto}.history-toolbar:has(#equipmentRange) #equipmentRefresh{grid-column:auto}.history-toolbar:has(#historySolarScope){align-items:end}.history-toolbar:has(#historySolarScope) .daily-scope{flex:1;max-width:340px}}
+.history-toolbar select,.history-controls select,.trend-range select{background:rgba(255,255,255,.07);border-color:var(--hair);color:var(--ink)}.history-toolbar select:focus,.history-controls select:focus,.trend-range select:focus{outline:2px solid rgba(156,228,200,.42);outline-offset:2px}

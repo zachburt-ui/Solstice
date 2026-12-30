@@ -1,0 +1,52 @@
+/* Obsidian power-flow palette: emerald DC, electric-blue AC, graphite idle wiring.
+   Keep the physical charger identity colours used in Solar and History. */
+html:root:not([data-theme="light"]) #app #busboard{--hub:#b2ffe4;--flow-ground:#050606;--flow-ink:#f0f5f1;--flow-quiet:#aebbb5;--flow-grid:#c7e9d50b;background:radial-gradient(ellipse at 50% 43%,#10382a45,transparent 49%),#050606!important}
+html:root:not([data-theme="light"]) #app #busboard .ac-flow-extension .circuit-heading:before{background:#62adff}
+html:root:not([data-theme="light"]) #app #busboard .ac-flow-switch:not(.fault):not([data-no-ac="true"]) .junction-mark{--signal:#62adff;border-color:#62adff;color:#62adff;background:radial-gradient(ellipse at 35% 5%,#62adff2e,#080909 75%);box-shadow:inset 0 1px 1px #fff6,0 0 14px #62adff2b}
+html:root:not([data-theme="light"]) #app #busboard .map-device[data-idle] .object{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 38%,transparent);background:#080a09;border-color:color-mix(in srgb,var(--device-color) 55%,#202322)}
+html:root:not([data-theme="light"]) #app #busboard .map-device[data-flow-fault]{--signal:#ff6978;color:#ff6978}
+html:root:not([data-theme="light"]) #app #busboard .map-device[data-flow-fault] .object,html:root:not([data-theme="light"]) #app #busboard .ac-flow-switch.fault .junction-mark{border-color:#ff6978;color:#ff6978;background:radial-gradient(ellipse at 35% 5%,#ff697833,#080909 75%);box-shadow:inset 0 0 0 1px #ff6978,0 0 11px #ff697845}
+html:root:not([data-theme="light"]) #app #busboard .map-device[data-flow-fault] :is(.flow-reading,em),html:root:not([data-theme="light"]) #app #busboard .ac-flow-switch.fault em{color:#ff8995}
+
+
+/* Consistent circular equipment nodes. The canvas continues to follow the
+   actual button and icon bounds, including dynamic equipment assignments. */
+#app #busboard .map-device{border:0;background:transparent;box-shadow:none}
+#app #busboard .ac-flow-extension :is(.map-device,.ac-flow-switch){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:2px 3px;text-align:center} /* Match the centered vertical layout of the DC row. */
+#app #busboard .ac-flow-extension :is(.object,.junction-mark){margin:0 auto 1px;width:var(--dial);height:var(--dial);flex:none} /* Align the icon itself, independent of line count. */
+@media(min-width:1080px){
+ #app #busboard .dc-flow-extension>.sourcebank .solar-chargers>.map-device,
+ #app #busboard .dc-flow-extension>.sinkbank>.map-device{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 3px;min-height:0;text-align:center;align-self:start;border:0;background:transparent;box-shadow:none;border-radius:0}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device>.object{margin:0 auto 1px}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device>:is(strong,em,.flow-reading){text-align:center;justify-self:center}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device>strong{color:var(--flow-ink);font-size:.8125rem}
+ #app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank) .map-device .flow-watts{font-size:1.05rem}
+ #app #busboard .dc-flow-extension{row-gap:clamp(12px,2vh,28px)}
+}
+@media(min-width:1080px) and (max-height:789px){#app #busboard .dc-flow-extension{row-gap:10px}}
+
+/* Obsidian continuity: storage thresholds remain visible; equipment identities use the same palette as graphs. */
+#app .energy-now .obs-storage-band,#app .energy-now .storage-band{grid-column:1/-1;grid-row:auto;position:relative;z-index:1;width:100%;margin:7px 0 0;padding:8px 0 0;border-top:1px solid var(--ui-separator)}
+#app .obs-storage-band header{display:flex;justify-content:space-between;align-items:center;gap:9px}#app .obs-storage-band .rail-title{font-size:13px;line-height:1.3;color:var(--ink);margin:0;font-weight:650}#app .obs-storage-band header b{font-size:13px;color:var(--ui-mint);font-variant-numeric:tabular-nums}#app .obs-storage-band .band-track{height:7px;margin:9px 2px 7px;background:#ffffff15;border-radius:8px}#app .obs-storage-band .band-track span{background:linear-gradient(180deg,#a5ffe2,#37bd82);box-shadow:0 0 7px #37bd8240}#app .obs-storage-band .band-track i{width:3px;height:15px;top:-4px;border-radius:3px;transform:translateX(-50%);background:#fff;box-shadow:0 0 5px #fff7}#app .obs-band-label{display:flex;justify-content:space-between;gap:6px;color:var(--ui-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+
+/* Equipment management: explicit Add/Edit/Remove, including on narrow screens. */
+#app .settings-panel .hardware-list .hardware-item{grid-template-columns:36px minmax(0,1fr) auto auto;gap:10px}
+#app .settings-panel .hardware-list .hardware-item>.hardware-icon{grid-row:auto;width:34px}
+#app .settings-panel .hardware-list .hardware-item>div{overflow-wrap:anywhere;min-width:0}
+#app .settings-panel .hardware-item [data-remove-device]{padding-inline:12px;font-size:13px;min-height:44px}
+@media(max-width:480px){
+ #app .settings-panel .hardware-list .hardware-item{grid-template-columns:32px repeat(2,minmax(0,1fr));gap:10px 8px}
+ #app .settings-panel .hardware-list .hardware-item>div{grid-column:2/-1}
+ #app .settings-panel .hardware-list .hardware-item [data-setup-device]{grid-column:2}
+ #app .settings-panel .hardware-list .hardware-item [data-remove-device]{grid-column:3}
+ #app .settings-panel .hardware-list .hardware-item .action{width:100%;max-width:none}
+}
+
+
+/* Keep permission separate from charging power, including an enabled source at night. */
+#app :is(#busboard .map-device,.solar-name) .charger-enable{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--flow-quiet,#aeb6b4);font:500 .8125rem/1.25 system-ui;white-space:nowrap;letter-spacing:normal;margin:1px 0 0}
+#app .charger-enable i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;flex:none}
+#app .charger-enable[data-enable=on] i{background:var(--mint,#90ffdf);border-color:var(--mint,#90ffdf)}
+#app .charger-enable[data-enable=unknown] i{display:none}
+#app .solar-name .charger-enable{display:flex;justify-content:inherit}
+@media(max-width:720px){#app :is(#busboard .map-device,.solar-name) .charger-enable{font-size:.75rem;gap:4px}}

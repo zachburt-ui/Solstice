@@ -1,0 +1,177 @@
+/* Solstice preview corrections: wire layering, network glyph, controls, BMS cycles */
+/* The board supplies the dark surface; this foreground scene must not paint over
+   the canvas. Preserve the original node hit targets and live drawing engine. */
+html:root #app .view .power-flow-stack #busboard > .scene {
+ background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+ position:relative; z-index:3;
+}
+html:root #app .view .power-flow-stack #busboard :is(.dc-flow-extension,.ac-flow-extension) {
+ background:transparent!important; box-shadow:none!important;
+}
+#app #busboard > .energy-canvas { position:absolute; inset:0; z-index:2; pointer-events:none; }
+/* Keep each equipment title and readback together, above its own labelled
+   switches. Do not let the two switches steal width from the equipment name. */
+#app .commanddeck .overview-quick .quick-equipment { gap:8px; background:transparent; }
+#app .commanddeck .overview-quick .quick-item {
+ display:grid!important; grid-template: auto auto / minmax(0,1fr) minmax(0,.65fr)!important;
+ align-content:center; align-items:center; column-gap:10px!important; row-gap:3px!important;
+ padding:8px 11px!important; min-width:0; min-height:0; border-radius:16px;
+}
+#app .commanddeck .overview-quick .quick-item>h3 {
+  display:flex!important; align-items:center; 
+ margin:0!important; padding:0!important;  
+ text-align:left; white-space:normal!important; overflow-wrap:anywhere;
+}
+#app .commanddeck .overview-quick .quick-item h3 .accessory-detail {
+ min-height:32px; min-width:0; display:flex; align-items:center; gap:8px; white-space:normal; line-height:1.25;
+}
+#app .commanddeck .overview-quick .quick-item h3 .accessory-symbol {  width:25px; height:25px; flex:none; }
+#app .commanddeck .overview-quick .quick-item h3 .accessory-symbol svg { width:17px; height:17px; }
+#app .commanddeck .overview-quick .quick-item .quick-feedback {
+ grid-area:1/2!important;  
+  max-width:100%;  
+ text-align:right; font-size:.75rem;  overflow-wrap:anywhere;
+}
+#app .commanddeck .overview-quick .quick-item .quick-feedback:empty { display:none; }
+#app .commanddeck .overview-quick .quick-item .quick-feedback :is(span,p) { white-space:normal; overflow-wrap:anywhere; }
+#app .commanddeck .overview-quick .quick-item .quick-choices {
+ grid-area:2/1/3/3!important;  grid-template-columns:repeat(2,minmax(0,1fr));
+    justify-content:stretch!important; 
+}
+#app .commanddeck .overview-quick .quick-choices > [role="group"]:not(.transfer-actions) {
+ grid-column:1/-1; display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px!important;
+ width:100%; min-width:0; margin:0; padding:0;
+}
+#app .commanddeck .overview-quick .quick-item .quick-ownership-row {
+ display:flex!important; grid-area:auto!important; justify-self:stretch!important; justify-content:space-between!important; align-items:center;
+ gap:4px!important; min-height:44px; min-width:0; margin:0!important; padding:0!important; border:0!important;
+ font-size:.75rem; line-height:1.2;
+}
+#app .commanddeck .overview-quick .quick-choices > .quick-ownership-row:only-child { grid-column:1/2!important; }
+#app .commanddeck .overview-quick .quick-item .quick-primary { order:0!important; }
+#app .commanddeck .overview-quick .quick-item .quick-primary > span { display:block!important; }
+#app .commanddeck .overview-quick .quick-item .quick-ownership-row > span { min-width:0; margin:0; overflow-wrap:normal; white-space:normal; }
+#app .commanddeck .overview-quick .quick-item .quick-power-switch {  width:52px; min-width:52px; min-height:44px; }
+
+
+#app .battery-hero .bms-cycle-count {
+ grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:10px;
+ border-top:1px solid var(--ui-separator); margin-top:8px; padding-top:10px; color:var(--ui-secondary);
+ font-size:.875rem; min-width:0;
+}
+#app .battery-hero .bms-cycle-count strong { font-size:1.15rem; color:var(--ink); font-variant-numeric:tabular-nums; }
+@media(min-width:1080px){
+ #app .commanddeck .overview-quick .quick-item{grid-template:auto auto / minmax(0,1fr) minmax(0,1.1fr)!important;row-gap:0!important;padding:6px 8px!important;}
+ #app .commanddeck .overview-quick .quick-item>h3{grid-area:1/1!important;align-self:end!important;}
+ #app .commanddeck .overview-quick .quick-item .quick-feedback{grid-area:2/1!important;justify-self:start!important;text-align:left;padding-left:33px!important;align-self:start!important;}
+ #app .commanddeck .overview-quick .quick-item .quick-choices{grid-area:1/2/3/3!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;}
+ #app .commanddeck .overview-quick .quick-choices>[role="group"]:not(.transfer-actions){gap:5px!important;}
+ #app .commanddeck .overview-quick .quick-item .quick-ownership-row{flex-direction:column;justify-content:center!important;gap:0!important;min-height:44px;}
+ #app .commanddeck .overview-quick .quick-item .quick-power-switch{flex:0 0 auto!important;min-height:36px;}
+ #app .commanddeck .overview-quick .quick-item .quick-ownership-row>span{text-align:center;font-size:.69rem;line-height:1.2;}
+}
+@media(max-width:350px){#app .commanddeck .overview-quick .quick-item .quick-choices,#app .commanddeck .overview-quick .quick-choices>[role="group"]:not(.transfer-actions){grid-template-columns:minmax(0,1fr)}}
+
+
+
+/* Keep the readings and the drawing in the same frame. The canvas starts below the readings. */
+#app .flow-home{min-width:0;display:flex;flex-direction:column;grid-area:map}
+#app .flow-home .power-flow-stack{flex:1;align-self:stretch;display:flex;flex-direction:column;width:100%;max-width:none}
+#app .commanddeck .page-heading .flow-mode{font:inherit;font-weight:500;font-size:15px;color:var(--ui-mint);background:transparent;border:0;padding:0;cursor:pointer;min-height:44px;margin-block:-6px}
+#app .flow-home .flow-totals{display:grid;grid-template-columns:1fr 1.13fr 1fr;padding:8px 0;border-bottom:1px solid var(--ui-separator);background:var(--glass)}
+#app .flow-totals button{display:grid;align-content:center;gap:2px;min-height:46px;min-width:0;padding:2px 3px;background:none;border:none;color:var(--ui-secondary);font:inherit;font-size:clamp(12px,3.3vw,15px);cursor:pointer}
+#app .flow-totals button+button{border-left:1px solid var(--ui-separator)}
+#app .flow-totals b{font-variant-numeric:tabular-nums;font-size:clamp(17px,5.3vw,28px);letter-spacing:-.03em;line-height:1.12;color:var(--ink);white-space:nowrap}
+#app .flow-totals button:first-child b{color:var(--ui-mint)}
+#app .flow-home .flow-accessories :is(button:not([hidden]),a){display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:0;background:none;border:0;padding:0;font:inherit;font-size:clamp(12px,3.25vw,15px);color:var(--ink);text-decoration:none;cursor:pointer}
+#app .flow-home .flow-accessories a.quick-jump{font-weight:650;color:var(--ui-mint)}
+#app .flow-home .flow-accessories .controller-icon{display:grid;place-items:center;width:18px;height:18px;background:transparent;border:0;box-shadow:none}
+#app .flow-home .flow-accessories .controller-icon svg{width:16px;height:16px;stroke:var(--ui-mint)}
+#app .commanddeck #overviewQuick{scroll-margin-top:5rem}
+@media(max-width:720px){
+ #app .commanddeck .commandgrid{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+ #app .commanddeck .flow-home{width:100%}
+ #app .commanddeck .overview-summary{margin-block:12px 0}
+ #app .commanddeck .flow-home #busboard{--dial:34px;min-height:0;height:auto;padding:0}
+ #app .flow-home #busboard .dc-flow-extension{row-gap:13px;padding-block:9px 9px}
+ #app .flow-home #busboard .ac-flow-extension{row-gap:7px;min-height:0;padding-block:6px 8px}
+ #app .flow-home #busboard .ac-source-b>.ac-source-nodes{gap:5px}
+ #app .flow-home #busboard .circuit-heading{margin:0;min-height:15px;line-height:1.25}
+ #app .flow-home #busboard .map-device,#app .flow-home #busboard .ac-flow-switch{min-width:0;min-height:44px;max-width:100%;gap:1px;padding:0;line-height:1.15}
+ #app .flow-home #busboard .dc-flow-extension>.junction>.junction-mark{width:52px;height:52px}
+ #app .flow-home #busboard .map-device .object{margin-bottom:1px}
+ #app .flow-home #busboard .map-device strong,#app .flow-home #busboard .junction>span:not(.junction-mark){font-size:12.5px;overflow-wrap:anywhere}
+ #app .flow-home #busboard .dc-flow-extension>.junction>span{font-size:10px}
+ #app .flow-home #busboard .ac-flow-switch .junction-mark{width:34px;height:34px;margin-bottom:2px}
+}
+
+/* On wide screens the state, schematic and switches each have an independent track. */
+@media(min-width:1080px){
+ #app .view .commanddeck{min-height:min(calc(100svh - 76px),1000px);margin:0;padding:0}
+ #app .commanddeck .flow-home{align-self:stretch;border:1px solid var(--ui-separator);border-radius:22px;overflow:hidden;background:var(--ui-surface)}
+ html:root:not([data-theme=light]) #app .view .commanddeck .flow-home>.power-flow-stack{border:0;border-radius:0;box-shadow:none;background:none!important}
+ #app .flow-home .flow-accessories{border-top:1px solid var(--ui-separator)}
+ #app .flow-home .flow-accessories button:hover{color:var(--ui-mint)}
+ #app .flow-home .flow-accessories{order:2;margin-top:0;gap:18px;justify-content:center}
+ #app .flow-home .flow-accessories a.quick-jump{display:none}
+ #app .flow-home .flow-accessories button:not([hidden]){padding:0 9px;font-size:14px}
+ #app .flow-home .flow-totals{display:none} /* Desktop shows the same measurements in the adjacent battery summary. */
+ #app .flow-home #busboard{--flow-gutter:10px;--dial:clamp(34px,5.3vh,50px);min-height:0;flex:1}
+ #app .flow-home #busboard .dc-flow-extension{row-gap:clamp(9px,1.6vh,20px);padding:10px 0 8px;align-content:space-evenly}
+ #app .flow-home #busboard .dc-flow-extension .circuit-heading,#app .flow-home #busboard .ac-flow-extension .circuit-heading{margin:0;padding:0;line-height:16px}
+ #app .flow-home #busboard .ac-flow-extension{min-height:0;row-gap:8px;padding:6px 0 12px;align-content:space-evenly}
+ #app .flow-home #busboard .ac-source-b>.ac-source-nodes{gap:7px}
+
+ #app .commanddeck .overview-summary{align-self:stretch;grid-template-rows:auto auto;gap:12px;overflow:visible;border:0;background:transparent;box-shadow:none}
+ html:root:not([data-theme=light]) #app .view .commanddeck>.overview-summary{box-shadow:none;background:transparent!important;border:0}
+ #app .commanddeck .overview-summary>:is(.energy-now,.overview-energy){border-radius:22px;align-content:center;gap:9px;padding:clamp(12px,1.9vh,20px)}
+ #app .commanddeck .overview-summary>.energy-now{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto}
+ #app .commanddeck .overview-summary>.energy-now>.reserve-gauge{grid-area:1/1;width:clamp(76px,12vh,112px)}
+ #app .commanddeck .overview-summary>.energy-now .now-head{grid-area:1/2;align-self:center}
+ #app .commanddeck .overview-summary .now-head h2{font-size:14px;line-height:1.3;text-wrap:balance}
+ #app .commanddeck .overview-summary .now-reading{font-size:clamp(24px,2vw,34px);line-height:1.35}
+ #app .commanddeck .overview-summary>.energy-now>dl{grid-area:2/1/3/3;display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+ #app .commanddeck .overview-summary>.energy-now>dl div{display:flex;justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums;font-size:14px}
+ #app .commanddeck .overview-summary .storage-band{margin:0;padding-top:10px}
+ #app .commanddeck .overview-summary .storage-band header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ #app .commanddeck .overview-summary .storage-band header :is(h3,b){margin:0;font-size:13px;line-height:1.3}
+ #app .commanddeck .overview-summary .overview-energy h2{font-size:19px;letter-spacing:-.025em}
+ #app .commanddeck .overview-summary .energy-ledger{grid-template-columns:1fr;gap:0}
+ #app .commanddeck .overview-summary .ledger-item{display:grid;gap:3px;justify-items:start;align-content:center;margin:0;padding:7px 0;border:none;min-height:72px}
+ #app .commanddeck .overview-summary .ledger-item+.ledger-item{border-top:1px solid var(--ui-separator)}
+ #app .commanddeck .overview-summary .ledger-item strong{font-size:clamp(22px,1.7vw,28px)}
+ #app .commanddeck .overview-summary .ledger-item strong small,#app .commanddeck .overview-summary .ledger-item em{font-size:13px}
+}
+
+/* Short desktops keep full-size targets and spend less height on margins inside the diagram. */
+@media(min-width:1080px) and (max-height:805px){
+ #app .flow-home #busboard .dc-flow-extension{row-gap:6px;padding-block:6px 4px}
+ #app .flow-home #busboard .ac-flow-extension{row-gap:4px;padding-block:2px 19px}
+ #app .flow-home #busboard .ac-source-b>.ac-source-nodes{gap:3px}
+ #app .flow-home #busboard .dc-flow-extension .map-device{padding-block:0}
+ #app .flow-home #busboard .map-device .object{margin-bottom:2px}
+}
+
+/* Keep the clickable target, conductors and text steady. Lift just the shared symbol. */
+#app #busboard .map-device:is(:hover,:focus-visible){transform:none}
+@media(prefers-reduced-motion:no-preference){
+ #app #busboard :is(.map-device .object,.ac-flow-switch .junction-mark),#app .flow-home .flow-accessories .system-link .controller-icon{transition:translate .18s var(--ease),filter .18s ease,box-shadow .18s ease}
+ #app #busboard :is(.map-device:focus-visible .object,.ac-flow-switch:focus-visible .junction-mark),#app .flow-home .flow-accessories .system-link:focus-visible .controller-icon{translate:0 -5px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #app #busboard :is(.map-device:hover .object,.ac-flow-switch:hover .junction-mark),#app .flow-home .flow-accessories .system-link:hover .controller-icon{translate:0 -5px}
+}
+
+
+/* Keep the balance in the existing top row without moving the wire anchors. */
+#app #busboard .dc-balance{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start;min-width:0;font-size:.8125rem;line-height:1.32;color:var(--flow-quiet)}
+#app #busboard .dc-balance>section{min-width:0;padding-inline-end:clamp(10px,2vw,24px)}
+#app #busboard .dc-balance>section+section{border-inline-start:1px solid var(--ui-separator);padding:0 0 0 clamp(10px,2vw,24px)}
+#app #busboard .dc-balance h3{margin:0 0 5px;color:var(--flow-ink);font-size:.9375rem;font-weight:650;line-height:1.25;letter-spacing:-.02em;text-align:left}
+#app #busboard .dc-balance dl{margin:0;display:grid;gap:3px}
+#app #busboard .dc-balance dl div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 5px}
+#app #busboard .dc-balance dt,#app #busboard .dc-balance dd{margin:0;min-width:0}
+#app #busboard .dc-balance dd{color:var(--flow-ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+#app #busboard .dc-balance>section:first-child dd{color:var(--hub)}
+#app #busboard .dc-balance p{grid-column:1/-1;margin:6px 0 0;font-size:.75rem;text-align:center}
+@media(max-width:460px){#app #busboard .dc-balance{font-size:.75rem;grid-template-columns:43% 57%}#app #busboard .dc-balance dl div{display:grid;grid-template-columns:minmax(0,1fr) auto}#app #busboard .dc-balance h3{font-size:.875rem}}

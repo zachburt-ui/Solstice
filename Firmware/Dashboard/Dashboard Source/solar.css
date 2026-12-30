@@ -1,0 +1,16 @@
+/* Solar uses one leading reading and one list with shared comparison columns. */
+#app .solar-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-group-gap,16px);align-items:start}
+#app .solar-lead{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;padding:clamp(16px,2.5vw,32px);background:var(--ui-surface);margin:0}
+#app .solar-lead h2,#app .solar-columns{font-size:.8125rem;font-weight:550;color:var(--ui-secondary);margin:0}
+#app .solar-lead>div{display:grid;gap:5px;align-content:start;min-width:0}
+#app .solar-lead strong{color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.12;overflow-wrap:anywhere}
+#app .solar-now>strong{font-size:clamp(1.95rem,4.4vw,3.5rem)}#app .solar-day>strong{font-size:clamp(1.35rem,2.6vw,2.15rem)}
+#app .solar-lead small,#app .solar-yield small{font-size:.75rem;color:var(--ui-secondary)}
+#app .solar-symbol{color:var(--ui-mint);margin-bottom:4px}#app .solar-symbol svg{width:26px;height:26px;display:block}
+
+#app .solar-list-head h2{font-size:1.125rem;letter-spacing:-.025em;}
+#app .solar-list-head .device-history-link{display:inline-flex;align-items:center;gap:6px;width:auto;border:0;background:transparent;color:var(--ui-mint);font:inherit;font-size:.875rem;cursor:pointer}
+#app .solar-device-list .solar-summary strong{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#app .solar-yield{display:grid;gap:5px;justify-items:end;text-align:right;font-variant-numeric:tabular-nums}
+#app #busboard .ac-source-b>.ac-source-nodes{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-auto-rows:1fr;align-items:center;justify-items:center}
+@media(min-width:800px){#app .solar-lead{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding-right:38%;align-items:center}#app .solar-day{border-left:1px solid var(--ui-separator);padding-left:clamp(14px,2vw,32px)}#app .solar-symbol{display:none}}

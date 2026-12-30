@@ -1,0 +1,253 @@
+/* The app toolbar holds identity, navigation and connection state in one desktop row. */
+.app-toolbar{display:contents}
+@media(min-width:721px){
+ .app-toolbar #nav:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:clamp(106px,8.4vw,130px);grid-template-rows:44px;width:max-content;max-width:100%;box-sizing:border-box;gap:2px;padding:3px;overflow:visible;border:1px solid var(--ui-separator);border-radius:15px;background:var(--ui-inset);box-shadow:none}
+ .app-toolbar #nav button,.app-toolbar #nav button:hover{min-width:0;min-height:44px;justify-content:center;gap:6px;padding:0 4px;border:0;border-radius:11px;background:transparent;color:var(--ui-secondary);box-shadow:none;font:600 14px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ .app-toolbar #nav button:hover{color:var(--ink)}
+ .app-toolbar #nav button[aria-current="page"]{color:var(--ink);background:var(--ui-surface);box-shadow:0 1px 4px #0003}
+ .app-toolbar #nav button[aria-current="page"] .tab-symbol{color:var(--ui-mint)}
+}
+/* Keep the header and tabs in one sticky shell through the tablet and compact-desktop widths. */
+@media(min-width:721px) and (max-width:1119px){
+ .app-toolbar{display:block;position:sticky;top:0;z-index:41;background:var(--ui-surface);border-bottom:1px solid var(--ui-separator)}
+ .app-toolbar .topbar{position:relative;top:auto;z-index:auto}
+ .app-toolbar #nav:not([hidden]){position:static;top:auto;z-index:auto;margin-inline:auto}
+}
+@media(min-width:1120px){
+ .app-toolbar{display:grid;grid-template:"logo brand tabs refresh status" minmax(68px,auto)/44px minmax(0,1fr) auto minmax(44px,1fr) 142px;gap:12px;align-items:center;position:sticky;top:0;z-index:41;background:var(--ui-surface);border-bottom:1px solid var(--ui-separator)} /* Give navigation an exclusive hit area between branding and connection controls. */
+ .app-toolbar .topbar{display:contents}.app-toolbar .topbar>.spacer{display:none} /* Expose the header children directly to the outer grid instead of overlaying a full-width header hit box. */
+ .app-toolbar .logo{grid-area:logo}.app-toolbar .brand{grid-area:brand}.app-toolbar #refresh{grid-area:refresh;justify-self:end}.app-toolbar #online{grid-area:status;justify-self:end;max-width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} /* Keep the independent toolbar actions aligned without intersecting the tabs. */
+ .app-toolbar #nav:not([hidden]){position:static;grid-area:tabs;grid-column:1/-1;justify-self:center;margin:0;backdrop-filter:none} /* Let desktop mouse and keyboard select each destination within its own grid track. */
+}
+#app .page-heading h1:focus{outline:none} /* The heading receives reading focus on arrival; keyboard focus remains visible on interactive elements. */
+@media(max-width:630px){.battery-cells .cells:has(>.cell:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}} /* Keep four cells in two balanced rows on small screens. */
+/* One shared heading, surface and interaction contract for every normal tab. */
+#app .page-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-height:46px;padding:0;margin:clamp(18px,3vw,32px) 0 clamp(16px,2vw,24px)}
+#app .page-heading h1{margin:0;font:700 clamp(2rem,1.5rem + 2vw,2.875rem)/1.06 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+#app .page-heading p{max-width:280px;margin:0;color:var(--ui-secondary);font-size:12px;line-height:1.5;text-align:right}
+#app :is(.sheetgrid>.sheet,.battery-panels>.sheet,.solar-list,.chartbox,.controls-list,.settings-family>div,.overview-reserve,.overview-quick){border:1px solid var(--ui-separator);border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:none}
+#app :is(.action,.overview-action,.history-tabs button,.history-ranges button,.settings-category,.settings-back,.service-panel summary){min-height:44px}
+#app :is(button,a,input,select,summary,[tabindex="0"]):focus-visible,.shell .nav button:focus-visible{outline:2px solid var(--ui-mint);outline-offset:2px}
+
+.shell{--ui-group-gap:clamp(12px,1.4vw,20px)} /* Give sibling information groups the same rhythm at reading distance. */
+#app .view{width:100%;}.view :is(.history-workspace,.controls-workspace,.settings-workspace){max-width:none} /* Keep the outer page axis common while individual form fields retain their own readable widths. */
+#app .view :is(.settings-category,.solar-summary,.system-link,.history-tabs button,.history-ranges button,.overview-action):active:not(:disabled){filter:brightness(.94)} /* Provide immediate press feedback on touch before a route or command completes. */
+.modal .close{width:44px;height:44px;display:grid;place-items:center;background:var(--ui-inset);color:var(--ink);border:0} /* Use the same accessible close affordance across equipment details. */
+@media(max-width:720px){.modal{align-items:end;justify-items:stretch;padding:0;background:rgba(0,0,0,.54)}.modal .modalbox,html[data-theme="light"] .modal .modalbox{width:100%;max-height:90dvh;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}} /* Bring equipment details within thumb reach and respect the phone's bottom inset. */
+.commanddeck .ledger-item>span{color:var(--ink);font-size:14px;font-weight:600;letter-spacing:-.013em}
+.commanddeck .ledger-item>em{margin-top:auto;padding-top:3px}
+/* Overview ownership rows follow the iOS list-row pattern: label, explicit state, then a literal switch. */
+.quick-ownership-row{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-height:44px;margin-top:6px;padding-top:6px;border-top:1px solid var(--ui-separator);color:var(--ui-secondary);font-size:12px;line-height:1.2}
+.quick-ownership-row>span{margin-right:auto}
+.quick-ownership-row>strong{color:var(--ink);font-size:12px;font-weight:550}
+.quick-ownership-row .quick-power-switch{flex:0 0 50px}
+
+@media(max-width:720px){.quick-ownership-row{margin-top:5px;padding-top:5px}.overview-quick .quick-equipment{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:481px) and (max-width:720px){.overview-quick .quick-item{grid-row:auto;grid-template:auto auto / minmax(0,.85fr) minmax(0,1.15fr);gap:0 10px;padding:8px 14px}.overview-quick .quick-item>h3{grid-area:1/1;align-self:end}.overview-quick .quick-feedback{grid-area:2/1}.overview-quick .quick-choices{grid-area:1/2/3/3;align-self:center}} /* Carry the same equipment row through tablet widths. */
+@media(prefers-reduced-motion:reduce){.quick-switch-track::before{transition:none}}
+/* Final shared HIG layer: one navigation, surface, row, focus and motion contract for every tab. */
+@media(min-width:721px){.shell .nav{padding:5px;border:1px solid var(--ui-separator);border-radius:14px;background:var(--ui-surface);box-shadow:0 8px 24px #0002}.shell .nav button{min-height:44px;border-radius:10px}.shell .nav button.on{background:var(--ui-selection-fill);color:var(--ui-selected-ink);box-shadow:none}}
+#app :is(.sheet,.chartbox,.solar-list,.controls-list,.settings-family>div,.overview-reserve,.overview-quick,.history-graph){border:1px solid var(--ui-separator);border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:none}
+#app :is(.row,.solar-summary,.control-row,.settings-panel .field,.settings-category){min-height:48px}
+#app :is(.row,.solar-summary,.control-row,.settings-panel .field,.settings-category)+:is(.row,.solar-summary,.control-row,.settings-panel .field,.settings-category){border-top-color:var(--ui-separator)}
+#app :is(.action,.overview-action,.history-tabs button,.history-ranges button,.settings-category,.settings-back,.service-panel summary,.close){min-height:44px;border-radius:10px}
+#app :is([role="switch"],.quick-power-switch){-webkit-tap-highlight-color:transparent}
+#app .history-toolbar{align-items:end;gap:10px;padding:10px 12px;border:1px solid var(--ui-separator);border-radius:12px;background:var(--ui-surface)}
+#app .history-toolbar .daily-scope,#app .history-toolbar .trend-range{margin:0;min-width:150px}
+#app .history-load-status[hidden]{display:none}
+#app .history-load-status:not([hidden]){color:var(--ui-secondary)}
+#app .history-load-status:not([hidden])::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border:1.5px solid var(--ui-secondary);border-top-color:var(--ui-mint);border-radius:50%;vertical-align:-1px;animation:hig-spin .8s linear infinite}
+#app :is(.chartbox,.history-graph) canvas.chart{display:block;min-height:240px;border-radius:10px;background:color-mix(in srgb,var(--ui-inset) 62%,transparent)}
+#app :is(.legend,.history-stage-key){gap:10px;line-height:1.4}
+@media(max-width:720px){#app .history-toolbar:has(#historySection){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px}#app .history-toolbar:has(#historySection)>.history-zone{grid-area:1/2;width:auto;max-width:9em;text-align:right}#app .history-toolbar:has(#historySection)>.history-load-status:not([hidden]){grid-column:1/-1;width:auto}} /* Put timezone beside the selector and reserve a row only while loading. */
+@keyframes hig-spin{to{transform:rotate(360deg)}}
+@media(max-width:720px){#app .page-heading{align-items:flex-start;flex-direction:column;gap:8px;min-height:0;margin:16px 0 18px}#app .page-heading p{max-width:none;text-align:left}#app .history-toolbar{align-items:stretch;padding:8px 10px}#app .history-toolbar .daily-scope,#app .history-toolbar .trend-range{min-width:0;width:100%}}
+@media(prefers-reduced-motion:reduce){#app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+/* Align the reading hierarchy and control labels across all six destinations. */
+.skip-content{position:fixed;z-index:110;inset:8px auto auto 12px;transform:translateY(-160%);padding:.65rem 1rem;border-radius:10px;background:var(--ui-surface);color:var(--ink)}.skip-content:focus{transform:none}
+#app .battery-pack-power strong,#app .ledger-item b,#app .solar-total strong{font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.035em}
+#app :is(.control-section-heading h2,.battery-subpanel h3,.history-plot h3,.settings-panel header h3){font-size:1.1875rem;line-height:1.25;letter-spacing:-.018em}
+#app :is(.quick-item h3,.solar-name strong,.settings-category,.settings-panel label.row>span,.settings-panel .field label){font-size:1rem;line-height:1.35}
+#app .quick-ownership-row{font-size:.875rem}#app .quick-choices,#app .quick-feedback,#app .settings-content{min-width:0}
+#app .history-plot{padding:clamp(.75rem,2vw,1.4rem);border-radius:var(--ui-radius);background:var(--ui-inset);margin:.75rem 0 1rem}
+#app .history-plot h3{margin:0}#app .plot-summary{margin:.25rem 0 .75rem;color:var(--ui-secondary);font-size:.9375rem;line-height:1.45}
+#app .history-plot .legend{margin:.5rem 0}#app .history-plot .trend-range,#app .history-graph .trend-range{width:100%;max-width:none;gap:.25rem}
+#app .trend-range input[type=range]{width:100%;min-height:44px;accent-color:var(--ui-mint)}
+#app .chart-inspect{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:720px){#app .history-plot{padding:.75rem .5rem}#app .settings-save{flex-wrap:wrap}#app .quick-item h3,#app .control-row h3{overflow-wrap:anywhere}}
+/* Give the map the primary desktop column while keeping both daily energy cards on the same grid. */
+@media(min-width:960px){.commanddeck{--overview-columns:minmax(0,1.65fr) minmax(300px,1fr)}}
+#app .overview-quick .quick-item{display:grid;grid-template:auto auto / minmax(0,1fr) auto;grid-row:auto;align-content:start;align-items:center;gap:0 8px;padding:12px 14px 8px;margin:0}
+#app .overview-quick .quick-item>h3{grid-area:1/1;align-self:center}#app .overview-quick .quick-feedback{grid-area:1/2;align-self:center}#app .overview-quick .quick-choices{grid-area:2/1/3/-1;align-self:start}
+#app .quick-choices .quick-ownership-row{justify-content:space-between;min-height:44px;margin:0;padding:0;border-top:0}#app .quick-choices .quick-ownership-row+.quick-ownership-row{border-top:1px solid var(--ui-separator)}
+/* Keep readings prominent and place actions beside the thing they affect. */
+
+#app .solar-output{display:grid;justify-items:end;gap:3px;font-variant-numeric:tabular-nums}#app .solar-output small,#app .solar-total small{font-size:.8125rem;color:var(--ui-secondary)}
+#app .daily-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}#app .daily-filters .daily-scope{min-width:0;width:100%;margin:0}#app .history-display.daily-step{justify-content:flex-start;margin:6px 0}
+#app .history-file-actions{margin-top:1rem;padding-top:.5rem;border-top:1px solid var(--ui-separator)}#app .history-display{gap:8px}#app .controls-workspace{--control-selection:var(--ui-selection-fill);--control-selected-text:var(--ui-selected-ink)}#app .controls-workspace .overview-action.selected:disabled{color:var(--control-selected-text)}#app .controls-workspace .overview-action.selected:disabled::before{outline:1px dashed currentColor;outline-offset:-2px} /* Distinguish a locked choice while keeping its selected label legible. */
+#app #relay-overrides{scroll-margin-top:6rem}#app .manual-jump{display:inline-flex;align-items:center;min-height:44px;justify-self:start;color:var(--ui-mint)}
+@media(min-width:1000px){#app .settings-layout{grid-template-columns:minmax(190px,22%) minmax(0,1fr);gap:clamp(24px,3vw,48px)}}
+@media(max-width:720px){#app .settings-panel .field:has(select){grid-template-columns:minmax(0,1fr)}#app .settings-panel .field select{width:100%;max-width:100%}}
+/* Use one hierarchy for operating controls, detail sheets and device setup. */
+.heading-shortcut,.manual-jump{color:var(--ui-mint);font-size:.9375rem;font-weight:600;text-decoration:none}.quick-jump{color:var(--ui-mint)}#overviewQuick{scroll-margin-top:6rem}
+@media(max-width:720px){#app .page-heading:has(.heading-shortcut,.manual-jump){flex-direction:row;align-items:center;justify-content:space-between}#app .quick-jump{display:inline-flex;min-height:44px;align-items:center}}
+/* Arrange peer equipment on shared tracks. Their action rows line up even with a wrapped name or status. */
+.controls-workspace{--control-columns:1}
+@media(min-width:640px){.controls-workspace{--control-columns:2}}
+@media(min-width:1080px){.controls-workspace{--control-columns:3}}
+
+#app .controls-workspace .control-tiles{display:grid;grid-template-columns:repeat(var(--control-columns),minmax(0,1fr));}
+#app .control-tiles>.quick-item,#app .control-tiles>.quick-item:has(.quick-primary){display:grid;grid-column:auto;grid-row:span 3;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0;min-width:0;margin:0 0 6px;padding:10px 16px;border:1px solid transparent;border-radius:var(--ui-radius);background:var(--ui-surface);align-items:start}
+#app .control-tiles .quick-item>h3{grid-area:1/1;align-self:center;min-height:44px;min-width:0;margin:0}
+#app .control-tiles .quick-item>.quick-feedback{grid-area:2/1;align-self:start;justify-self:stretch;min-height:24px;padding:0 0 5px 42px;color:var(--ui-secondary);font-size:.875rem}
+#app .control-tiles .quick-item .quick-feedback .charger-charge-row{min-height:0;margin:0;padding:0;justify-content:flex-start}
+#app .control-tiles .quick-item>.quick-choices{grid-area:3/1;display:block;align-self:start;border-top:1px solid var(--ui-separator)}
+#app .control-tiles .quick-item .quick-ownership-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0;min-height:44px;border:0}
+#app .control-tiles .quick-item .quick-ownership-row+.quick-ownership-row{border-top:1px solid var(--ui-separator)}
+#app .control-tiles .quick-primary>span{display:inline}
+#app .control-tiles .quick-item h3 .accessory-detail{width:100%}
+#app .control-tiles .quick-item h3 .accessory-detail::after{content:'\203a';margin-left:auto;color:var(--ui-secondary);font-size:1.2rem;font-weight:400}
+#app .active-relays{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:0;color:var(--ui-secondary);font-size:.9rem}#app .active-relays a{color:var(--ui-mint);min-height:44px;display:inline-flex;align-items:center}
+#app .output-command[data-override-mode]{border-inline-start:3px solid var(--ui-mint)}
+#app .controls-workspace .input-list{grid-template-columns:repeat(var(--control-columns),minmax(0,1fr));background:var(--ui-separator);}
+#app .input-list>.input-card{background:var(--ui-surface);border:0;margin:0;min-width:0;padding:12px 16px}
+@media(prefers-contrast:more),(forced-colors:active){#app .control-tiles>.quick-item{border-color:currentColor}}
+.controls-list .quick-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:12px var(--ui-inset-x);border-bottom:1px solid var(--ui-separator)}.controls-list .quick-item:last-child{border-bottom:0}.controls-list .quick-item h3{margin:0;color:var(--ink);font-size:1rem;font-weight:600}.controls-list .quick-feedback .charger-charge-row{margin:0;padding:0;border:0}.controls-list .quick-choices{grid-column:1/-1}#app .solar-controller-command>.quick-ownership-row{grid-column:1/-1;margin:0;border:0}
+.daily-chart-actions,.history-view-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}.history-view-tools>.history-toolbar{flex:1 1 16rem}.daily-chart-actions .history-display{margin:0}
+.modal .modalbox:has(.device-sheet-heading),.modal .modalbox:has(#hardwareWizard){position:relative;box-sizing:border-box;padding:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--ui-separator);box-shadow:0 18px 76px #0005}
+.modalbox:has(.device-sheet-heading,#hardwareWizard)>.close{position:absolute;right:12px;top:12px;z-index:3;margin:0;border-radius:50%;background:var(--ui-inset);color:var(--ink)}
+.modalbox:has(.device-sheet-heading,#hardwareWizard)>#modalbody{overflow:auto;padding:0 clamp(16px,3vw,28px) 20px;overscroll-behavior:contain;scrollbar-gutter:stable}
+.device-sheet-heading{position:sticky;top:0;z-index:2;min-height:68px;display:flex;align-items:center;gap:12px;padding:12px 52px 12px 0;box-sizing:border-box;background:var(--ui-surface);border-bottom:1px solid var(--ui-separator)}.modal .device-sheet-heading h2,.modal #wizardTitle{color:var(--ink);font-size:clamp(1.3rem,2vw,1.65rem);font-weight:650;line-height:1.18;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}.device-sheet-icon{background:var(--ui-inset);color:var(--ui-mint);display:grid;place-items:center;border-radius:12px;flex:0 0 44px;height:44px}.device-sheet-icon svg{width:28px;height:28px}
+.device-reading{display:grid;gap:.25rem;padding:1rem 0 .75rem}.device-reading span,.device-group h3,.device-service>summary{color:var(--ui-secondary);font-size:.9375rem;font-weight:600}.device-reading strong{font-size:clamp(1.75rem,4vw,2.6rem);font-weight:650;letter-spacing:-.045em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.modal .device-group h3{margin:1.05rem 0 .4rem}.modal .device-group>.rows,.modal .device-service>.rows{display:grid;gap:0;padding:0 12px;background:var(--ui-inset);border-radius:12px;border:0}.modal .device-group .row,.modal .device-service .row{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:5px 0;border:0;border-radius:0;background:transparent;color:var(--ink)}.modal .device-group .row+.row,.modal .device-service .row+.row{border-top:1px solid var(--ui-separator)}.modal .row span{color:var(--ui-secondary)}.modal .row b{text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}.modal .row span{min-width:0;overflow-wrap:anywhere}.device-service{margin:.75rem 0}.device-service>summary{padding:.7rem 0;cursor:pointer;color:var(--ui-mint)}.modal #wizardTitle{padding:20px 50px 18px 0}.modalbox:has(#hardwareWizard) .kicker{display:none}
+@media(max-width:720px){.modal .modalbox:has(.device-sheet-heading,#hardwareWizard){max-height:92dvh;border-radius:22px 22px 0 0}.modalbox:has(.device-sheet-heading,#hardwareWizard)>#modalbody{padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+/* Elevate sheets and navigation above the grouped page while preserving the equipment colours. */
+.modal .modalbox:has(.device-sheet-heading,#hardwareWizard),.modal .device-sheet-heading,.modal .modalbox:has(#hardwareWizard) #modalbody{background:var(--ui-elevated)}.modal .device-group>.rows,.modal .device-service>.rows,.modal .device-sheet-icon,.modalbox:has(.device-sheet-heading,#hardwareWizard)>.close{background:var(--ui-elevated-inset)}
+#app .commanddeck #busboard>.stage-heading{display:block;padding:16px var(--ui-inset-x) 0}
+#busboard .map-device .flow-watts{font-weight:650;font-size:.9375rem;color:var(--ink)}#busboard .ac-flow-switch>span:not(.junction-mark){text-transform:none;letter-spacing:-.015em}html[data-theme="light"] #busboard .energy-canvas{mix-blend-mode:normal}
+@media(max-width:720px){.app-toolbar #nav:not([hidden]){position:fixed;top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);box-sizing:border-box;width:calc(100% - 16px);max-width:30rem;margin:0;display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:48px;gap:0;padding:4px;border:1px solid var(--ui-separator);border-radius:28px;background:var(--ui-elevated);box-shadow:0 4px 16px #0003}.app-toolbar #nav button{flex:1 1 0;min-width:0;min-height:48px;display:grid;justify-items:center;align-content:center;gap:2px;padding:3px 0;border:0;border-radius:22px;background:transparent;color:var(--ui-secondary);box-shadow:none;font-size:clamp(.57rem,2.68vw,.70rem);line-height:1.2;font-weight:550}.app-toolbar #nav button[aria-current="page"]{background:var(--ui-elevated-inset);font-weight:550}.app-toolbar #nav .tab-symbol{width:22px;height:22px}#app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+@supports (backdrop-filter:blur(18px)){@media(max-width:720px) and (prefers-reduced-transparency:no-preference){.app-toolbar #nav:not([hidden]){background:color-mix(in srgb,var(--ui-elevated) 92%,transparent);backdrop-filter:blur(18px)}}}
+@media(prefers-contrast:more){.app-toolbar #nav:not([hidden]),#app :is(.sheet,.chartbox,.overview-quick),.modal .modalbox{border:1px solid var(--ui-secondary)}}
+/* Present live balance first. Today is a separate time scale within the same summary. */
+.commanddeck .overview-summary{display:grid;grid-template-columns:var(--overview-columns);gap:var(--overview-gap);align-items:stretch;margin-bottom:var(--overview-gap)}
+.energy-now{display:grid;grid-template-columns:44px minmax(0,1fr);align-content:center;align-items:center;gap:6px 14px;padding:clamp(16px,2.3vw,27px);border-radius:var(--ui-radius);background:linear-gradient(110deg,color-mix(in srgb,var(--ui-mint) 10%,var(--ui-surface)),var(--ui-surface) 78%);color:var(--ink)}
+.energy-now-icon,.accessory-symbol,.settings-symbol{display:inline-grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--ui-inset);color:var(--ui-mint)}.energy-now-icon{width:44px;height:44px}.energy-now-icon svg,.accessory-symbol svg{width:25px;height:25px}
+.energy-now h2{font-size:1rem;line-height:1.2;color:var(--ui-secondary);margin:0;font-weight:550}.now-reading{font-size:clamp(2.3rem,4.2vw,4.15rem);line-height:1.08;font-weight:650;letter-spacing:-.055em;font-variant-numeric:tabular-nums}.energy-now dl{display:flex;flex-wrap:wrap;gap:6px 24px;grid-column:2;margin:7px 0 0}.energy-now dl div{display:grid;gap:2px}.energy-now dt{font-size:.8125rem;color:var(--ui-secondary)}.energy-now dd{margin:0;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.commanddeck .overview-summary .overview-energy{display:grid;align-content:center;gap:8px;margin:0;padding:16px;background:var(--ui-surface);border-radius:var(--ui-radius)}.commanddeck .overview-summary .overview-energy h2{margin:0;font-size:1rem}.commanddeck .overview-summary .energy-ledger{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.commanddeck .overview-summary .ledger-item{padding:3px 0;margin:0;border:0;border-radius:0;background:none;box-shadow:none}.commanddeck .overview-summary .ledger-item+.ledger-item{border-left:1px solid var(--ui-separator);padding-left:12px}
+#app .quick-item h3,.accessory-detail{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}.accessory-detail{text-decoration:none;background:none;border:0;color:var(--ink);font:inherit;padding:0;min-height:44px;cursor:pointer}.accessory-detail:active{opacity:.7}.accessory-symbol{width:32px;height:32px;border-radius:10px}.accessory-symbol svg{width:21px;height:21px}
+#app .overview-quick .quick-item:has(.quick-primary){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:0 10px}#app .overview-quick .quick-item:has(.quick-primary)>h3{grid-area:1/1}#app .overview-quick .quick-item:has(.quick-primary)>.quick-feedback{grid-area:2/1;padding-left:42px;justify-self:start}#app .overview-quick .quick-item .quick-choices:has(>.quick-primary),#app .overview-quick .quick-item .quick-primary{display:contents}#app .overview-quick .quick-item .quick-primary>span{display:none}#app .overview-quick .quick-item .quick-primary>.quick-power-switch{grid-area:1/2/3/3;align-self:center}#app .overview-quick .quick-item .quick-choices:has(.quick-primary)>.quick-ownership-row:not(.quick-primary){grid-area:3/1/4/-1;margin-top:5px;border-top:1px solid var(--ui-separator)}
+#app .settings-category{display:flex;align-items:center;gap:10px;text-align:left}#app .settings-category .settings-symbol{width:30px;height:30px;border-radius:8px}#app .settings-symbol svg{width:20px;height:20px}#app .settings-category .settings-row-text{flex:1;min-width:0}#app .settings-row-text small{display:block;font-size:.8125rem;font-weight:400;line-height:1.3;color:var(--ui-secondary);margin-top:2px}
+.device-history-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:12px;padding:0 14px;background:var(--ui-elevated-inset,var(--ui-inset));border:0;border-radius:12px;color:var(--ui-mint);font:inherit;font-size:1rem;font-weight:600;line-height:1.3;cursor:pointer}.device-alert{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--warn);color:var(--ink);font-weight:600}
+@media(min-width:721px){#app .settings-row-text small{display:none}}
+@media(max-width:720px){.commanddeck .overview-summary{grid-template-columns:minmax(0,1fr);gap:8px}.energy-now{padding:14px 16px;grid-template-columns:36px minmax(0,1fr);gap:4px 10px}.energy-now-icon{width:36px;height:36px}.energy-now dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.energy-now dl div{min-width:0;gap:2px}.energy-now dl dd{overflow-wrap:anywhere}.commanddeck .overview-summary .overview-energy{padding:12px 16px}#app .commanddeck .commandgrid{grid-template:"map" auto "reserve" auto "quick" auto / minmax(0,1fr);gap:var(--overview-gap)}#app .commanddeck .commandgrid:not(:has(>.reserve-rail)){grid-template-areas:"map" "quick";grid-template-rows:auto auto}#app .commandgrid>.power-flow-stack{grid-area:map;min-width:0}#app .commandgrid>.overview-quick{grid-area:quick;min-width:0}}
+
+/* Keep the app frame quiet so each destination can lead with its own content. */
+body:not(.reading-health) .app-toolbar .topbar{border:0;background:transparent;box-shadow:none}
+body:not(.reading-health) .topbar .logo{border:0;background:transparent;box-shadow:none;color:var(--ui-mint)}
+body:not(.reading-health) .topbar .brand small{display:none} /* The controller sheet keeps the firmware version. */
+body:not(.reading-health) .topbar .online{background:transparent;border:0;box-shadow:none;color:var(--ui-secondary)}
+#app .page-heading h1{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",sans-serif;}
+#app :is(.overview-quick,.overview-reserve,.power-flow-stack,.controls-list,.solar-list,.battery-panels>.sheet,.settings-family>div,.settings-form,.network-disclosure,.history-graph){border-color:transparent}
+#app :is(.solar-total,.battery-pack-summary,.overview-quick,.controls-list,.settings-panel) :is(strong,b,output){font-variant-numeric:tabular-nums}
+#app .solar-list>.solar-device-list{padding:0}
+#app .solar-device-list .solar-summary{padding-inline:0;border-inline:0}
+#app .settings-panel[data-settings-panel="network"]{padding:0;background:transparent;border:0;box-shadow:none}
+#app .settings-panel[data-settings-panel="network"]>header{padding:0;margin:0 0 10px}
+#app .settings-panel .network-disclosure{padding:var(--ui-inset-x);margin:0 0 var(--overview-gap,12px);border:0;border-radius:var(--ui-radius);background:var(--ui-surface)}
+#app .network-disclosure>h4{margin:0 0 12px;font-size:1.125rem;font-weight:650}
+#app .chartbox:not(.history-expanded){border:0;padding:0;background:transparent;box-shadow:none}
+#app .chartbox .history-toolbar{border:0;box-shadow:none}
+#app .daily-filters{margin-top:0}
+#app .history-graph>header{align-items:baseline;gap:6px 16px}
+#app .battery-cells .cell{border-radius:10px;background-color:var(--ui-inset)}
+#app :is(.control-section-heading,.settings-family>h4){margin-bottom:8px}
+.modal .modalbox:has(.device-sheet-heading){border-color:transparent}
+@media(max-width:720px){body:not(.reading-health) .topbar{min-height:44px;height:44px}body:not(.reading-health) .topbar .brand b{font-size:.9375rem}#app .page-heading{margin-block:12px 18px}
+ #app .daily-filters{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:10px}#app .daily-filters>.daily-scope:nth-child(n){grid-column:auto;width:100%;min-width:0;gap:2px}#app .history-toolbar:has(#historySection){margin-bottom:0;border-radius:var(--ui-radius) var(--ui-radius) 0 0}#app .chartbox:has(.daily-filters) .history-view-tools{gap:0}#app .daily-filters{padding-top:4px;border-radius:0 0 var(--ui-radius) var(--ui-radius);margin-bottom:10px}#app .daily-filters select{width:100%;min-width:0;max-width:100%}
+ .app-toolbar #nav button[aria-current="page"]{background:transparent;color:var(--ui-mint)}.app-toolbar #nav button[aria-current="page"] .tab-symbol{stroke-width:2.5}
+}
+@media(prefers-contrast:more),(forced-colors:active){#app :is(.overview-quick,.overview-reserve,.power-flow-stack,.controls-list,.solar-list,.battery-panels>.sheet,.settings-family>div,.network-disclosure,.history-graph){border:1px solid currentColor}}
+/* One live battery card, one accumulated-energy card, then two aligned operating panels. */
+.commanddeck .overview-summary>.energy-now{grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center}
+.commanddeck .energy-now>.reserve-gauge{grid-column:1;grid-row:1/3;align-self:center;width:clamp(78px,8vw,116px);height:auto;min-height:0;margin:0;aspect-ratio:1}
+.commanddeck .energy-now>.reserve-gauge .gauge-number b{font-size:clamp(22px,2vw,32px)}.commanddeck .energy-now>.reserve-gauge .gauge-number span{max-width:76px;font-size:9px}
+.commanddeck .energy-now>.reserve-gauge .gauge-number span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app #busboard .map-device[data-idle] .flow-reading{color:var(--ui-secondary);font-weight:500}
+.commanddeck .energy-now>.now-head{grid-column:2;grid-row:1}.commanddeck .energy-now>dl{grid-column:2;grid-row:2;gap:4px 16px;margin:0;justify-content:flex-start}
+@media(min-width:721px){#app .commanddeck .commandgrid{grid-template-areas:"map quick";grid-template-rows:auto;align-items:stretch}#app .commanddeck .commandgrid>:is(.power-flow-stack,.overview-quick){align-self:stretch}}
+@media(max-width:720px){.commanddeck .overview-summary>.energy-now{padding:12px;gap:4px 10px}.commanddeck .energy-now>dl{grid-area:2/1/3/-1;padding-top:6px}.commanddeck .energy-now>.reserve-gauge{grid-row:1}}
+/* Use one equipment treatment on both circuits, leaving measured conductors in their original canvas plane. */
+#app #busboard .dc-flow-extension,#app #busboard .ac-flow-extension{isolation:auto;padding-inline:clamp(8px,1.25vw,20px)}
+#app #busboard .circuit-heading{color:var(--ui-secondary);display:flex;align-items:center;}
+#app #busboard .circuit-heading::after{content:"";height:1px;flex:1;background:var(--ui-separator)}
+#app #busboard .ac-flow-extension{border-top:0}
+#app #busboard .map-device .object,#app #busboard .junction-mark{border:0;background:color-mix(in srgb,var(--device-color,var(--ui-mint)) 15%,var(--ui-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--device-color,var(--ui-mint)) 20%,transparent)}
+#app #busboard .map-device strong,#app #busboard .junction>span{font-size:.875rem;font-weight:600;line-height:1.2;letter-spacing:-.012em;text-transform:none}
+
+#app #busboard .dc-flow-extension :is(.solar-chargers,.sinkbank){align-items:start}
+#app #busboard .dc-flow-extension .map-device{align-content:start;justify-content:flex-start}
+#app #busboard .map-device:focus-visible,#app #busboard .ac-flow-switch:focus-visible{outline:2px solid var(--ui-mint);outline-offset:2px}
+@media(hover:hover){#app #busboard .map-device:hover .object,#app #busboard .ac-flow-switch:hover .junction-mark{filter:brightness(1.15)}}
+@media(max-width:760px){#app #busboard .map-device strong,#app #busboard .junction>span{font-size:.8125rem}#app #busboard .map-device .flow-watts{font-size:.875rem}}
+/* On a laptop the map stays in view beside the summary and direct operating switches. */
+@media(min-width:1080px){
+ #app .commanddeck{display:grid;--overview-side:clamp(264px,18vw,272px);grid-template-columns:var(--overview-side) minmax(0,1fr) var(--overview-side);grid-template-areas:"title title title" "energy map quick";grid-template-rows:max-content 1fr;gap:0 16px;align-items:stretch} /* The shared heading owns all vertical space above the first surface. */
+ #app .commanddeck .page-heading{grid-area:title;min-width:0}
+ #app .commanddeck .commandgrid{display:contents}
+ #app .commanddeck .overview-summary{grid-area:energy;display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;padding:0;border-radius:var(--ui-radius);background:var(--ui-surface)}
+ #app .commanddeck .overview-summary>:is(.energy-now,.overview-energy){grid-area:auto;background:transparent;border:0;box-shadow:none}
+ #app .commanddeck .overview-summary>.overview-energy{border-top:1px solid var(--ui-separator);border-radius:0}
+ #app .commanddeck .overview-quick .accessory-symbol{display:none}
+ #app .commanddeck .overview-quick .quick-item .quick-feedback{padding-left:0}
+ #app .commanddeck .overview-quick .quick-item:has(.quick-primary) .quick-feedback{padding-left:0}
+ #app .commanddeck .energy-now{grid-area:now;margin:0;padding:8px 14px;gap:0 10px}
+ #app .commanddeck .energy-now>.reserve-gauge{width:82px;margin:0}
+ #app .commanddeck .now-reading{font-size:2.1rem}
+ #app .commanddeck .energy-now>dl{gap:2px 12px}#app .commanddeck .energy-now>dl div{display:flex;gap:4px;align-items:baseline}#app .commanddeck .energy-now>dl dd{font-size:.875rem}
+ #app .commanddeck .overview-energy{grid-area:today;padding:9px 14px;margin:0;gap:3px}
+ #app .commanddeck .overview-energy .ledger-item{gap:1px}#app .commanddeck .overview-energy .ledger-item>strong{font-size:1.35rem}
+ #app .commanddeck .flow-home{grid-area:map;align-self:stretch}#app .commanddeck .overview-quick{grid-area:quick;align-self:stretch}
+ #app #busboard>.stage-heading{padding:10px 16px 0}#app #busboard .dc-flow-extension{min-height:0;row-gap:clamp(10px,1.2vh,16px);padding-block:5px 12px}
+ #app #busboard .dc-flow-extension>.circuit-heading{margin:0}
+ #app #busboard .dc-flow-extension :is(.map-device,.junction){padding-block:2px;min-height:44px}
+ #app #busboard .ac-flow-extension{min-height:0;padding-block:4px;row-gap:7px}
+ #app #busboard .system-link{min-height:44px;padding-block:0}
+ #app .overview-quick>h2{padding:10px 14px 6px}
+ .shell:has(.commanddeck){padding-bottom:0}
+ #app .overview-quick .quick-equipment{grid-template-columns:minmax(0,1fr);gap:0;background:none}
+ #app .overview-quick .quick-item,#app .overview-quick .quick-item:has(.quick-primary){position:relative;display:grid;grid-template:auto auto / minmax(0,1fr) auto;align-content:center;align-items:center;min-height:46px;margin:0 12px;padding:2px 0;gap:0 6px;border:0;border-top:1px solid var(--ui-separator)}
+ #app .overview-quick .quick-item h3{grid-area:1/1;align-self:end;font-size:.875rem;min-height:0;line-height:1.15}
+ #app .overview-quick .quick-item .accessory-detail{min-height:0;line-height:1.15}
+ #app .overview-quick .quick-item .accessory-symbol{width:20px;height:20px;border-radius:6px}#app .overview-quick .quick-item .accessory-symbol svg{width:16px;height:16px}
+ #app .overview-quick .quick-item .quick-feedback,#app .overview-quick .quick-item:has(.quick-primary) .quick-feedback{grid-area:2/1;align-self:start;padding:0 0 0 30px;margin:0;min-height:0;font-size:.75rem;line-height:1.1}
+ #app .overview-quick .quick-item .quick-choices,#app .overview-quick .quick-item .quick-choices:has(.quick-primary),#app .overview-quick .quick-item .quick-choices:not(:has(.quick-primary)){grid-area:1/2/3/3;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+ #app .overview-quick .quick-choices>[role=group]:not(.transfer-actions),#app .overview-quick .quick-choices .quick-ownership-row,#app .overview-quick .quick-item .quick-choices:has(.quick-primary)>.quick-ownership-row:not(.quick-primary){display:flex;align-items:center;justify-content:end;gap:4px;margin:0;padding:0;border:0;font-size:.75rem}
+ #app .overview-quick .quick-primary>span{display:none}#app .overview-quick .quick-ownership-row .short-switch-label{display:inline}#app .overview-quick .quick-ownership-row .full-switch-label{display:none}
+ #app .overview-quick .quick-item:has(.quick-primary) .quick-choices>.quick-primary{order:2}#app .overview-quick .quick-item .quick-primary .quick-power-switch{min-height:44px}
+ 
+}
+.short-switch-label{display:none}#app #busboard>.stage-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:0}#app #busboard>.stage-heading .system-link{min-height:44px;display:inline-flex;align-items:center;gap:5px;padding:0;background:none;color:var(--ui-secondary);font-size:.8125rem}#app #busboard>.stage-heading .controller-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:none;box-shadow:none;border:0}#app #busboard>.stage-heading .controller-icon svg{width:17px;height:17px}
+
+@media(min-width:1080px){
+ #app .commanddeck{padding-bottom:0}#app:has(.commanddeck){padding-bottom:4px}
+ #app .commanddeck #busboard>.stage-heading{display:flex;align-items:center;justify-content:space-between;padding-block:0}
+ #app #busboard .local-bank>.map-device{display:grid;max-width:210px;grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto auto auto;align-content:center;align-items:center;column-gap:8px;row-gap:0;text-align:right}
+ #app #busboard .local-bank>.map-device>.object{grid-area:1/2/4/3;margin:0}
+ #app #busboard .local-bank>.map-device>:is(strong,em,.flow-reading){grid-column:1;justify-self:end}
+ #app #busboard .local-bank.right>.map-device{grid-template-columns:46px minmax(0,1fr);text-align:left}
+ #app #busboard .local-bank.right>.map-device>.object{grid-column:1}
+ #app #busboard .local-bank.right>.map-device>:is(strong,em,.flow-reading){grid-column:2;justify-self:start}
+ #app .commanddeck .overview-quick>h2{padding-block:5px}
+ #app .commanddeck .overview-quick .quick-item .quick-primary:has(button[data-command-target])>span{display:inline;color:var(--ui-secondary)}
+ #app .commanddeck .overview-quick .quick-choices .quick-primary{gap:4px}
+}
+#app .flow-accessories{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:0 6px;padding:0 5px}
+#app .flow-accessories .phone-link[hidden],#app [data-phone-network][hidden]{display:none}
+#app .flow-accessories .phone-link b{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Every destination owns a fixed track. Selection changes only its tint and contrast. */
+.app-toolbar #nav button[data-page]{margin:0;transform:none;scale:none;transition-property:background-color,color,box-shadow;white-space:nowrap}
+.app-toolbar #nav button[data-page] .tab-symbol{transform:none;scale:none;transition-property:color,stroke}
+@supports (overflow:clip){body{overflow-x:clip}} /* Let the viewport own scrolling so the toolbar stays pinned on long pages. */
+.app-toolbar #nav button:is(.on,[aria-current="page"],:active){font-weight:600;transform:none}
+@media(max-width:720px){.app-toolbar #nav button:is(.on,[aria-current="page"],:active){font-weight:550}}

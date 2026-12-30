@@ -1,0 +1,170 @@
+/* Solstice unified visual layer: native-feeling surfaces, restrained depth and touch-first History. */
+html:not([data-theme="light"]){--ui-mint:#9ce8cc;--ui-selection-fill:#a6ead0;--ui-selected-ink:#10261e;--ink:#f2f7f9;--bg:var(--ui-page);--muted:var(--ui-secondary);--hair:var(--ui-separator);--ui-radius:22px}
+html[data-theme="light"]{--ui-radius:22px}
+html:not([data-theme="light"]) body{background:var(--ui-page)}
+html:not([data-theme="light"]) #app .view :is(.sheet,.history-graph,.overview-quick,.control-tiles>.quick-item,.solar-summary,.settings-category,.battery-day){border-color:var(--ui-separator);box-shadow:inset 0 1px 0 #ffffff07,0 5px 20px #00000012}
+html:not([data-theme="light"]) #app .view :is(.history-graph,.battery-day,.overview-quick){background:var(--glass)}
+#app .page-heading h1{letter-spacing:-.045em;font-weight:720}
+#app .view :is(.history-graph,.sheet,.battery-day,.overview-quick,.control-tiles>.quick-item){border-radius:var(--ui-radius)}
+#app .view :is(.now-reading,.daily-hero-value,.history-stat strong,.row b){font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#app .history-view-tools{gap:10px}
+#app .history-toolbar.solstice-choice-toolbar,#app .history-toolbar.daily-filters.solstice-choice-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0;margin:0 0 14px;border:0;background:none;box-shadow:none}
+#app .solstice-choice-label{width:100%;margin:0;display:flex;flex-direction:column;gap:6px;color:var(--ui-secondary);font-size:.75rem;font-weight:600}
+#app .solstice-choice-label select[hidden]{display:none!important}
+#app .solstice-choices{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px;background:var(--ui-inset);border:1px solid var(--ui-separator);border-radius:15px;max-width:100%;isolation:isolate}
+#app .solstice-choices::-webkit-scrollbar{display:none}
+#app .solstice-choices button{min-height:44px;flex:1 0 auto;white-space:nowrap;border:0;border-radius:11px;padding:8px 13px;background:transparent;color:var(--ui-secondary);font-weight:600;cursor:pointer}
+#app .solstice-choices button[aria-pressed="true"]{background:var(--ui-selection-fill);box-shadow:0 2px 6px #0002}
+#app .solstice-choices button:focus-visible{outline:2px solid var(--ui-mint);outline-offset:-2px}
+#app .solstice-choices.section-choices{overflow:visible;background:transparent;border:0;}
+#app .solstice-choices.section-choices button{border:1px solid var(--ui-separator);background:var(--ui-inset)}
+#app .solstice-choices.section-choices button[aria-pressed="true"]{color:var(--ui-selected-ink)}
+#app .solstice-history-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:6px;padding:20px;border-radius:22px;border:1px solid var(--ui-separator);background:linear-gradient(120deg,var(--ui-surface),color-mix(in srgb,var(--ui-mint) 13%,var(--ui-surface)));margin:0 0 14px}
+#app .solstice-history-hero:after{content:"";position:absolute;z-index:-1;background:radial-gradient(circle at 65% 26%,#d6c07880 0 10%,transparent 11%),linear-gradient(150deg,transparent 37%,#4c819080 38% 57%,transparent 58%),linear-gradient(28deg,transparent 35%,#285465b0 36% 58%,transparent 59%);mask-image:linear-gradient(to right,transparent,#000 65%);pointer-events:none}
+#app .solstice-history-hero .daily-hero-label{display:flex;align-items:center;gap:8px;color:var(--ui-secondary);font-weight:600;font-size:1rem}
+#app .solstice-history-hero .daily-hero-label svg{width:24px;height:24px;color:var(--ui-mint)}
+#app .solstice-history-hero .daily-hero-value{font-size:clamp(2rem,7vw,3.25rem);font-weight:730;color:var(--ink)}
+#app .solstice-history-hero .daily-hero-caption{font-size:.82rem;color:var(--ui-secondary);max-width:100%}
+#app .solstice-device-key{display:flex;flex-wrap:wrap;gap:6px 13px;color:var(--ui-secondary);}
+#app .solstice-device-key span{display:inline-flex;align-items:center;gap:5px}
+#app .solstice-device-key i{border-radius:50%;background:var(--device-swatch)}
+#app .history-graph[data-history-scope="all"] .daily-column .bar:not(:empty){background:transparent;box-shadow:none}
+#app .history-graph[data-history-scope="all"] .daily-column .bar .device-yield{background:linear-gradient(0deg,color-mix(in srgb,var(--device-swatch) 60%,var(--ui-surface)),var(--device-swatch));width:100%;flex-shrink:0}
+#app .history-graph .daily-column .bar{border-radius:6px 6px 2px 2px}
+#app .history-graph .daily-grid-lines i{border-color:var(--ui-separator);}
+#app .history-graph header h3{letter-spacing:-.025em;margin:0}
+#app .history-graph header{align-items:baseline;gap:5px}
+#app .solstice-choice-toolbar .history-zone{text-align:right}
+@media(max-width:720px){#app .solstice-choice-toolbar .history-zone{align-self:flex-start}#app .history-graph{padding:14px}#app .solstice-history-hero{padding:18px}#app .view{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}#app .solstice-choices button{padding-inline:11px}}
+@media(prefers-reduced-motion:reduce){#app .solstice-choices button{transition:none}}
+
+
+/* Shared alpine palette and native switch treatment — presentation only. */
+
+html:not([data-theme="light"]) #app .view :is(.sheet,.history-graph,.overview-quick,.quick-item,.overview-energy,.solar-summary,.battery-day,.settings-category,.control-row,.solar-lead,.battery-hero){background:var(--glass);border-color:var(--ui-separator)}
+html:not([data-theme="light"]) #app .commanddeck .overview-summary>.overview-energy{background:var(--glass)}
+html:not([data-theme="light"]) #app :is(.energy-now,.solstice-history-hero,.solar-lead,.battery-hero){background:var(--glass)}
+#app .solstice-history-hero:after{background:var(--skyline) right bottom/cover no-repeat;opacity:.78;inset:0 0 0 48%;mask-image:linear-gradient(to right,transparent,#000 75%)}
+#app .solstice-history-hero{min-height:135px;align-content:center}
+#app .quick-ownership-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+#app .relay-switches{display:grid;gap:0;margin-top:8px}
+#app .relay-switches>.quick-ownership-row+ .quick-ownership-row{border-top:1px solid var(--ui-separator)}
+#app .relay-switches .short-switch-label{display:none}#app .relay-switches .full-switch-label{display:inline}
+#app .relay-switches .quick-ownership-row>span{font-size:.875rem;color:var(--ink)}
+
+#app .solstice-choices.section-choices{background:var(--ui-inset);border:1px solid var(--ui-separator);border-radius:15px;padding:4px;gap:3px;flex-wrap:nowrap;overflow-x:auto}
+#app .solstice-choices.section-choices button{border:0;background:transparent;flex:1 0 auto}
+#app .solstice-choices.section-choices button[aria-pressed="true"]{background:var(--ui-selection-fill)}
+#app .solstice-choices button{font-size:.84rem}
+@media(max-width:720px){#app .solstice-history-hero{min-height:120px}#app .solstice-choices.section-choices button{padding-inline:12px}#app .relay-switches .quick-ownership-row{min-height:48px}}
+
+
+#app .control-tiles .quick-item{padding:16px;gap:10px}
+#app .quick-ownership-row>span{font-weight:550;letter-spacing:-.012em}
+#app .solstice-choices button[aria-pressed="true"]{color:var(--ui-selected-ink)}
+#app .solstice-history-hero{border-color:#75b8be40;box-shadow:inset 0 1px 0 #ffffff0c}
+#app .solstice-history-hero .daily-hero-value{font-size:clamp(2rem,6vw,3rem);line-height:1.05}
+#app .daily-column .device-yield{background:linear-gradient(0deg,color-mix(in srgb,var(--device-swatch) 70%,#13262c),var(--device-swatch));border-top:1px solid #ffffff24}
+#app .solstice-choices.section-choices button{min-height:44px}
+#app .relay-switches .quick-ownership-row{gap:8px}
+#app .view{min-width:0}
+
+
+/* Accessible, readable charts and a consistent device palette. */
+#app .map-device[data-device="ProStar40"]{--device-color:#59b67e}
+#app .solstice-device-key i{display:inline-block;flex:0 0 10px;height:10px;width:10px;background:var(--device-swatch,#8fdec2)}
+#app .history-graph[data-history-scope="all"] .daily-column .bar .device-yield{background:var(--device-swatch,#8fdec2);background:linear-gradient(180deg,var(--device-swatch,#8fdec2),color-mix(in srgb,var(--device-swatch,#8fdec2) 75%,#18313b));box-sizing:border-box}
+#app .daily-axis span,#app .daily-fit-dates span,#app .daily-column small{font-size:12px;color:var(--ui-secondary);font-variant-numeric:tabular-nums}
+#app .daily-value{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+#app .history-graph .daily-grid-lines i{opacity:.5}
+#app .history-graph header h3{font-size:1.2rem}
+#app .solstice-device-key{font-size:.83rem;margin:12px 0 18px}
+#app .history-toolbar.solstice-choice-toolbar{max-width:100%;min-width:0;overflow:visible}
+#app .solstice-choice-label{max-width:100%;min-width:0}
+#app .solstice-choice-toolbar .history-zone{max-width:100%;white-space:normal;align-self:flex-start}
+#app .solstice-choices.section-choices{max-width:100%;min-width:0}
+@media(min-width:721px){#app .solstice-choices.section-choices{flex-wrap:wrap;overflow:visible}#app .solstice-choices.section-choices button{flex:0 0 auto}#app .history-toolbar.daily-filters.solstice-choice-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}#app .history-toolbar.daily-filters .daily-scope{max-width:none;width:100%;min-width:0}#app .history-toolbar:has(#historySection).solstice-choice-toolbar{display:flex;flex-direction:column;align-items:stretch}#app .history-toolbar:has(#historySection) .daily-scope{width:100%;max-width:none}}
+@media(max-width:720px){#app .daily-axis span,#app .daily-fit-dates span,#app .daily-column small{font-size:10px}#app .solstice-choices.section-choices{overflow-x:auto;flex-wrap:nowrap}#app .solstice-choices.section-choices button{flex:0 0 auto}}
+
+
+/* History — alpine glass, chart-first reading surface. */
+#app .chartbox:has(.history-polished){background:transparent;border:0;box-shadow:none;padding:0}
+#app .history-polished{display:grid;gap:14px;min-width:0}
+#app .history-polished .daily-filters{display:flex;flex-direction:column-reverse;align-items:stretch;gap:6px;margin:0;padding:0;background:transparent;border:0}
+#app .history-polished .daily-filters .daily-scope{max-width:none;width:100%;margin:0;gap:4px}
+#app .history-polished .daily-filters label:has(#dailyHistoryRange){font-size:0}
+#app .history-polished .daily-filters label:has(#historySolarScope){font-size:.72rem}
+#app .history-polished .solstice-choices{border-radius:18px;padding:4px}
+#app .history-polished .solstice-choices button{border-radius:14px}
+#app .history-polished .solstice-history-hero{margin:0;min-height:146px;padding:21px;border-radius:24px}
+#app .history-polished .daily-hero-label{font-size:1rem}
+#app .history-polished .daily-hero-value{font-size:clamp(2.25rem,5vw,3.5rem);letter-spacing:-.045em}
+#app .history-polished .daily-hero-caption{max-width:75%;line-height:1.5}
+#app .history-polished .history-graph,#app .history-battery-card{padding:20px;border-radius:24px;border:1px solid var(--ui-separator);box-shadow:inset 0 1px 0 #ffffff0d}
+html:not([data-theme="light"]) #app .history-polished .history-graph,html:not([data-theme="light"]) #app .history-battery-card{background:var(--glass)}
+#app .history-polished .history-graph header{display:grid;gap:3px}
+#app .history-polished .history-graph header h3,#app .history-battery-card h3{font-size:1.2rem;letter-spacing:-.035em;margin:0}
+#app .history-polished .solstice-device-key{gap:8px 16px;margin:14px 0 22px;font-size:.82rem}
+#app .history-polished .daily-scaled{grid-template-columns:52px minmax(0,1fr);margin:20px 0 16px;--plot-height:240px}
+#app .history-polished .daily-compact :is(.daily-axis,.daily-grid-lines,.daily-chart,.daily-column){height:var(--plot-height)}
+#app .history-polished .daily-compact .daily-chart{min-height:0;padding:0;gap:0;align-items:end;border:0;background:none}
+#app .history-polished .daily-compact .daily-column{justify-content:end;min-width:0;max-width:none;flex:1 1 0;padding:0;box-shadow:none}
+#app .history-polished .daily-compact .daily-column .bar{width:70%;max-width:54px;border-radius:7px 7px 2px 2px;outline-offset:-1px}
+#app .history-polished .daily-grid-lines i{border-top:1px dashed var(--ui-separator);opacity:.8}
+#app .history-polished .daily-fit-dates{margin-inline:0;height:28px}
+#app .history-polished .daily-fit-dates span{font-size:11px;left:var(--place);white-space:nowrap}
+#app .history-polished .daily-scaled:not([data-days="7"]) .daily-fit-dates span:first-child{transform:none;left:0}
+#app .history-polished .daily-scaled:not([data-days="7"]) .daily-fit-dates span:last-child{transform:translateX(-100%);left:100%}
+#app .history-polished .daily-scaled[data-days="7"] .daily-fit-dates span{font-size:10px}
+#app .history-polished .daily-day-heading{border-color:var(--ui-separator);padding-top:12px}
+#app .history-battery-card{display:grid;gap:10px;background:var(--ui-surface)}
+#app .history-battery-card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#app .history-battery-card header span,.history-battery-pair span{color:var(--ui-secondary);font-size:.78rem}
+#app .history-battery-card>strong{font-size:2rem;letter-spacing:-.04em;color:var(--ink)}
+#app .history-battery-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#app .history-battery-pair>div{display:grid;gap:4px;border-top:1px solid var(--ui-separator);padding-top:10px}
+#app .history-battery-pair b{font-size:1.1rem}
+#app .history-shortcuts{display:grid;gap:1px;background:var(--ui-separator);border:1px solid var(--ui-separator);border-radius:19px;overflow:hidden}
+#app .history-shortcuts button{display:flex;align-items:center;gap:9px;text-align:left;border:0;background:var(--ui-surface);color:var(--ink);padding:14px 16px;min-height:48px;font:inherit;cursor:pointer}
+#app .history-shortcuts button[hidden]{display:none}
+#app .history-shortcuts button svg{width:19px;height:19px;color:var(--ui-mint)}
+#app .history-shortcuts button span{margin-left:auto;color:var(--ui-secondary);font-size:1.3rem}
+#app .history-more{border:1px solid var(--ui-separator);border-radius:18px;padding:14px;background:var(--ui-surface)}
+#app .history-more>summary{cursor:pointer;font-weight:600;color:var(--ui-mint);padding:4px 0}
+#app .history-more[open]>summary{margin-bottom:14px}
+@media(max-width:720px){#app .history-polished .history-graph,#app .history-battery-card{padding:16px}#app .history-polished .daily-scaled{grid-template-columns:42px minmax(0,1fr);--plot-height:185px}#app .history-polished .daily-fit-dates span{font-size:9px}#app .history-polished .daily-scaled[data-days="7"] .daily-fit-dates span{font-size:8px}#app .history-polished .daily-compact .daily-column .bar{width:72%}#app .history-polished .daily-hero-caption{max-width:85%}}
+
+
+/* Cohesive Solstice alpine glass design, shared by all six screens. */
+
+html:not([data-theme="light"]) body:not(.reading-health){background:var(--ui-page)}
+html:not([data-theme="light"]) #app .view :is(.sheet,.overview-quick,.overview-summary,.power-flow-stack,.quick-item,.history-graph,.settings-family>div){background:var(--concept-card);border-color:var(--ui-separator);box-shadow:inset 0 1px 0 #ffffff0d}
+html:not([data-theme="light"]) #app .view :is(.energy-now,.battery-hero,.solar-lead,.solstice-history-hero){background:var(--glass);}
+#app .view :is(.sheet,.overview-quick,.power-flow-stack,.history-graph,.concept-card){border-radius:22px}
+html:not([data-theme="light"]) .app-toolbar #nav:not([hidden]){background:var(--glass);border-color:var(--ui-separator);box-shadow:inset 0 1px 0 #ffffff16,0 8px 30px #0006}
+#app .chartbox:has(.concept-history){background:transparent!important;box-shadow:none!important;border:0;padding:0}
+#app .concept-history{gap:11px}#app .concept-main{display:grid;gap:11px;min-width:0}
+#app .concept-history .daily-filters{margin:0;padding:0;gap:0}#app .concept-history .daily-filters .solstice-choices{display:flex;flex-wrap:nowrap;border-radius:25px;background:var(--ui-inset);border:1px solid var(--ui-separator);padding:4px;gap:2px}
+#app .concept-history .daily-filters .solstice-choices button{flex:1 1 0;min-height:36px;border-radius:22px;font-size:14px;font-weight:600;padding:5px 6px;border:0}
+#app .concept-history .daily-filters .solstice-choices button[aria-pressed="true"]{background:linear-gradient(#a7efda,#78d8c2);color:#092e2b;box-shadow:0 0 12px #80e5cc26,inset 0 1px 0 #fff7}
+#app .concept-history .concept-hero{padding:17px 19px;display:grid;align-content:center;gap:10px;}
+#app .concept-hero-top{display:flex;gap:15px;align-items:center}#app .concept-orb{display:grid;place-items:center;width:49px;height:49px;flex:0 0 49px;border:2px solid #80edd0;border-radius:50%;box-shadow:0 0 15px #80edd04d,inset 0 0 12px #80edd019;color:#80edd0}#app .concept-orb svg{width:27px;height:27px}
+#app .concept-hero .daily-hero-label{font-size:13px;font-weight:500;color:var(--ui-secondary)}#app .concept-hero .daily-hero-value{font-size:clamp(32px,5vw,48px);line-height:1.03;letter-spacing:-.045em;white-space:nowrap}#app .concept-hero .daily-hero-caption{font-size:11.5px;max-width:100%;line-height:1.4}#app .concept-quality{color:var(--ui-mint)}
+#app .concept-card{border:1px solid var(--ui-separator);background:var(--ui-surface);box-shadow:inset 0 1px 0 #ffffff0d;min-width:0}html:not([data-theme="light"]) #app .concept-card{background:var(--concept-card)}
+#app .concept-card header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;}#app .concept-card h3{margin:0;color:var(--ink);line-height:1.2;}#app .concept-card p{margin:3px 0 0;color:var(--ui-secondary);line-height:1.35}
+#app .concept-card .solstice-device-key{display:grid;margin:0;flex:0 0 auto;max-width:100%;overflow-wrap:break-word}#app .concept-card .solstice-device-key span{display:flex;align-items:center;gap:0;min-width:0;max-width:100%;width:max-content;overflow-wrap:anywhere}#app .concept-card .solstice-device-key i{flex-basis:7px;margin-right:5px;width:7px;height:7px;border-radius:50%}
+#app .concept-plot{display:block;width:100%;height:auto;overflow:visible;color:var(--ui-secondary);font-family:inherit}#app .concept-plot text{fill:currentColor;font-variant-numeric:tabular-nums}#app .concept-small-icon{color:var(--ui-mint);flex:0 0 22px}#app .concept-small-icon svg{width:22px;height:22px}#app .concept-net{margin-left:auto;text-align:right;white-space:nowrap}#app .concept-net strong{font-weight:650;color:var(--ui-mint);letter-spacing:-.035em}#app .concept-event-heading{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:none;color:inherit;border:0;padding:0;font:inherit;cursor:pointer}#app .concept-event-heading>b{margin-left:auto;color:var(--ui-secondary);font-size:24px;font-weight:400}
+#app .concept-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}#app .concept-event-grid button{display:flex;align-items:flex-start;text-align:left;gap:5px;min-width:0;border:1px solid var(--ui-separator);border-radius:12px;background:var(--ui-inset);color:var(--ink);font:inherit;cursor:pointer}#app .concept-event-grid button i{flex:0 0 6px;height:6px;margin-top:4px;border-radius:50%;background:var(--ui-mint)}#app .concept-event-grid button span{min-width:0;display:grid;gap:2px}#app .concept-event-grid button b{overflow-wrap:anywhere}#app .concept-event-grid button small{color:var(--ui-secondary);overflow-wrap:anywhere;line-height:1.2}#app .concept-event-grid>p{grid-column:1/-1}
+#app .concept-empty{display:grid;place-items:center;min-height:110px;font-size:12px;color:var(--ui-secondary)}#app .concept-card .concept-foot{font-size:10px;color:var(--ui-secondary)}#app .concept-explore[open] summary{margin-bottom:12px}
+#app .concept-history .history-more>.daily-scope{margin:12px 0;max-width:none}#app .concept-history .history-more>.daily-scope .solstice-choices{flex-wrap:wrap}
+@media(min-width:800px){#app .concept-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#app .concept-hero,#app .concept-events{grid-column:1/-1}#app .concept-hero .daily-hero-caption{font-size:14px}#app .concept-hero .daily-hero-label{font-size:16px}#app .concept-history .daily-filters .solstice-choices{max-width:560px}}
+
+
+/* Alpine glass: shared visual tokens; browser-only presentation. */
+
+html:not([data-theme="light"]) #app .view :is(.sheet,.overview-quick,.overview-summary,.power-flow-stack,.quick-item,.history-graph,.concept-card,.settings-family>div){box-shadow:inset 0 1px 0 #ffffff16,inset 0 -1px 0 #ffffff0a,0 5px 18px #0003;border-color:var(--ui-separator)}
+html:not([data-theme="light"]) #app .view :is(.energy-now,.battery-hero,.solar-lead,.solstice-history-hero){box-shadow:inset 0 1px 0 #ffffff25,0 5px 22px #00000055;border-color:var(--ui-separator)}
+#app .concept-card{padding:17px 16px}#app .concept-card header{margin-bottom:13px}#app .concept-card h3{font-size:17px;letter-spacing:-.035em;font-weight:700}#app .concept-card p{font-size:12px}#app .concept-card .solstice-device-key{font-size:10px;gap:5px}#app .concept-plot text{font-size:10px}#app .concept-hero .daily-hero-value{font-size:clamp(36px,5vw,54px);font-weight:750}#app .concept-history .concept-hero{min-height:132px}#app .concept-orb{box-shadow:0 0 17px #80edd05c,inset 0 0 13px #80edd020}#app .concept-net strong{font-size:23px}#app .concept-event-grid button{padding:10px 7px;background:linear-gradient(150deg,#758b991c,#0000000d);box-shadow:inset 0 1px 0 #ffffff12}#app .concept-event-grid button i{box-shadow:0 0 8px #80edd060}#app .concept-event-grid button b{font-size:11px}#app .concept-event-grid button small{font-size:10px}#app .concept-history .daily-filters .solstice-choices button[aria-pressed="true"]{box-shadow:0 0 15px #80e5cc42,inset 0 1px 0 #fff9}
+@media(min-width:800px){#app .concept-card{padding:22px}#app .concept-card h3{font-size:21px}#app .concept-card p{font-size:14px}#app .concept-card .solstice-device-key{font-size:12px}#app .concept-event-grid button{padding:14px}#app .concept-event-grid button b{font-size:14px}#app .concept-event-grid button small{font-size:12px}}
+
+

@@ -1,0 +1,115 @@
+/* Obsidian refinement — one Quick Controls surface, consistent switch columns. */
+#app .commanddeck .overview-quick{padding:0!important;overflow:hidden}
+#app .obs-quick-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 14px 7px}
+#app .obs-quick-heading h2{font-size:19px;letter-spacing:-.025em;font-weight:650;margin:0;color:var(--ink)}
+#app .obs-relay-jump{background:transparent;border:0;padding:3px 0;min-height:40px;color:var(--ui-mint);font:600 12px system-ui;cursor:pointer}
+#app .commanddeck .overview-quick .quick-equipment{display:block!important;background:transparent!important;padding:0 14px 4px;gap:0!important}
+html:root #app .commanddeck .overview-quick .quick-item,html:root #app .commanddeck .overview-quick .quick-item:has(.quick-primary),html:root:not([data-theme="light"]) #app .view.commanddeck .overview-quick .quick-equipment>.quick-item{display:grid!important;grid-template: auto auto / minmax(0,1fr) minmax(134px,43%)!important;align-items:center;align-content:center;gap:2px 8px!important;min-height:69px;min-width:0;margin:0!important;padding:8px 0!important;border:0!important;border-top:1px solid var(--ui-separator)!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+#app .commanddeck .overview-quick .quick-item>h3{grid-area:1/1!important;align-self:end!important;min-width:0;font-size:14px!important;line-height:1.2!important}
+#app .commanddeck .overview-quick .quick-item .quick-feedback{grid-area:2/1!important;align-self:start!important;justify-self:start!important;text-align:left!important;font-size:11px!important;padding:0 0 0 33px!important;margin:0!important;min-width:0;line-height:1.3}
+#app .commanddeck .overview-quick .quick-item .quick-choices{grid-area:1/2/3/3!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;align-content:center;align-items:center;min-width:0;width:100%}
+#app .commanddeck .overview-quick .quick-item .quick-choices>[role="group"]:not(.transfer-actions){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-column:1/-1!important;gap:5px!important;width:100%}
+#app .commanddeck .overview-quick .quick-item .quick-choices .quick-ownership-row{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:0!important;grid-area:auto!important;min-height:46px;margin:0!important;padding:0!important;border:0!important}
+#app .commanddeck .overview-quick .quick-item .quick-choices>.quick-ownership-row:only-child{grid-column:1/2!important}
+#app .commanddeck .overview-quick .quick-item .quick-choices .quick-ownership-row>span{display:block!important;line-height:1.1;text-align:center;font-size:10px!important;color:var(--ui-secondary);max-width:100%;overflow-wrap:anywhere}
+#app .commanddeck .overview-quick .quick-item .quick-power-switch{width:52px!important;min-width:52px!important;min-height:44px!important;flex:0 0 auto!important}
+#app .commanddeck .overview-quick .quick-item .quick-primary>.quick-power-switch{grid-area:auto!important}
+#app .commanddeck .overview-quick .quick-item .full-switch-label{display:none!important}#app .commanddeck .overview-quick .quick-item .short-switch-label{display:inline!important}
+#app .commanddeck .overview-quick .quick-item h3 .accessory-symbol{display:inline-grid!important}
+#app .commanddeck .overview-quick .quick-item .quick-feedback [role=alert]{overflow-wrap:anywhere}
+/* Do not let the old nested-tile sizing move the single storage-mode switch. */
+@media(max-width:380px){#app .commanddeck .overview-quick .quick-equipment{padding-inline:10px}html:root #app .commanddeck .overview-quick .quick-item{grid-template-columns:minmax(0,1fr) 126px!important}#app .commanddeck .overview-quick .quick-item h3 .accessory-symbol{width:22px;height:22px}#app .commanddeck .overview-quick .quick-item .quick-feedback{padding-left:30px!important}}
+#app .obs-window-bar{display:grid;gap:7px;margin:7px 0 10px;min-width:0}
+#app .obs-window-readout{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;color:var(--ui-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+#app .obs-window-readout b{font-size:12px;color:var(--ui-mint);font-weight:650}
+#app .obs-window-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#app .obs-window-actions button{min-width:0;overflow-wrap:anywhere;background:#ffffff08;border:1px solid var(--ui-separator);border-radius:9px;color:var(--ink);min-height:44px;padding:3px 1px;font:600 11px system-ui;white-space:normal;cursor:pointer}
+#app .obs-window-actions button:disabled{opacity:.36;cursor:default}
+#app .obs-window-actions button:not(:disabled):active{color:var(--ui-mint);background:#8effdb14}
+#app .obs-state-card .obs-window-actions{margin-bottom:6px}
+#app .obs-state-card .legend{display:none}
+#app .obs-state-card canvas.chart{cursor:crosshair}
+#app .battery-hero .pack-condition{max-width:100%;font-size:12px;line-height:1.35;text-wrap:balance}
+#app .battery-insights .insight-event{min-width:0}
+#app .battery-insights .concept-event-grid{grid-template-columns:1fr}
+#app .battery-insights .insight-event{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border:0;border-top:1px solid var(--ui-separator);border-radius:0}
+#app .battery-insights .insight-event>b{grid-column:1;grid-row:1;font-size:13px}
+#app .battery-insights .insight-event>small:first-of-type{grid-column:1/-1;grid-row:2;font-size:12px;line-height:1.45;color:var(--ink)}
+#app .battery-insights .insight-event>small:last-of-type{grid-column:2;grid-row:1;white-space:nowrap;align-self:center;font-size:10px}
+
+
+/* Final mobile containment and labelled comparison scales. */
+#app .settings-layout,#app .settings-content,#app .settings-panel,#app .settings-form,#app .network-disclosure,#app .hardware-list,#app .hardware-item,#app .network-device-links,#app .health-links,#app .health-readings,#app .health-readings .sheet,#app .diagnostic-detail,#app .diagnostic-detail>.rows,#app .solar-workspace,#app .solar-list,#app .solar-device-list,#app .solar-summary{box-sizing:border-box;min-width:0;max-width:100%}
+#app :is(.network-device-links,.health-links){display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));justify-self:stretch;gap:0 var(--ui-group-gap);width:100%;min-width:0;margin-block:8px} /* Let destinations read as a list within their existing section. */
+#app :is(.network-device-links,.health-links) a{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;min-width:0;min-height:44px;max-width:100%;padding:8px 0;white-space:normal;overflow-wrap:anywhere;font-size:15px;font-weight:550;line-height:1.3;text-decoration:none;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;box-shadow:none} /* Use the same flat navigation row across destinations. */
+#app :is(.network-device-links,.health-links) a::after{content:'\203a';font-size:22px;font-weight:500;line-height:1;color:var(--ui-secondary)} /* Keep destinations recognizable without a bar or colored pill. */
+#app :is(.network-device-links,.health-links) a:is([aria-current],:focus-visible,:hover){color:var(--mint)} /* Keep both themes responsive to selection and focus. */
+#app .network-disclosure .hardware-item>div,#app .network-disclosure .hardware-item>b,#app .network-disclosure .hardware-item small,#app .network-disclosure .row>b,#app .health-readings .row>*{min-width:0;overflow-wrap:anywhere;word-break:normal}
+#app .solar-device-list .solar-summary{width:100%;max-width:100%;min-width:0;overflow:hidden}
+#app .solar-device-list .solar-summary .solar-output strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html:root:not([data-theme="light"]) #app #busboard .map-device[data-idle] .object{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)!important;background:#080a09!important}
+@media(max-width:720px){
+ .reading-health .shell,.reading-health #app,.reading-health .health-readings{width:100%;min-width:0;max-width:100%}
+ .reading-health #app .sectionhead{max-width:100%;margin-inline:0}
+ .reading-health #app .health-readings .sheet{padding:15px}
+ #app .network-disclosure .hardware-item{grid-template-columns:30px minmax(0,1fr) minmax(50px,auto);gap:8px}
+ #app .network-disclosure .hardware-item>b{font-size:12px;text-align:right;white-space:normal}
+ #app .settings-panel .network-disclosure{padding:12px}
+ #app .solar-list>.solar-device-list{padding-inline:0;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc((100% - 14px)/3)),1fr))}
+ #app .solar-list-head .device-history-link{min-height:44px}
+ #app .solar-list-head h2{font-size:17px}
+ #app .solar-device-list .solar-summary .solar-output strong{font-size:clamp(16px,4.9vw,21px)}
+ #app .solar-device-list .solar-summary{padding-inline:5px;min-height:150px}
+ #app .diagnostic-detail>.rows{margin-left:4px}
+}
+
+
+html:root:not([data-theme="light"]) #app .view.commanddeck .overview-quick .quick-equipment>.quick-item{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--ui-separator)!important}
+
+/* Final material precedence: one enclosing panel, rows only inside it. */
+html:root:not([data-theme="light"]) #app .view .overview-quick#overviewQuick .quick-equipment>.quick-item {background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--ui-separator)!important;border-radius:0!important}
+
+/* Startup uses a quiet connection status on the page, never a modal or a card. */
+#app .startup-connection{display:flex;align-items:center;justify-content:center;gap:11px;min-height:clamp(170px,32vh,320px);padding:24px 12px;color:var(--ui-secondary);font-size:.9375rem;font-weight:500;text-align:center;background:none;border:0;box-shadow:none}
+#app .startup-spinner{display:inline-block;width:17px;height:17px;flex:0 0 17px;border:2px solid var(--ui-separator);border-top-color:var(--ui-mint);border-radius:50%;animation:solstice-connect-spin .85s linear infinite}
+#app .startup-connection[data-offline] .startup-spinner{border:0;background:var(--red,#ff6978);width:7px;height:7px;flex-basis:7px;animation:none}
+@keyframes solstice-connect-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#app .startup-spinner{animation:none}}
+
+
+/* Both command surfaces use the same switch grid and operating mode selector. */
+#app .mode-choice{display:flex;align-items:stretch;padding:3px;gap:3px;border-radius:14px;background:rgba(127,137,149,.15);grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}
+#app .mode-choice button{flex:1 1 auto;min-width:0;font:inherit;font-weight:600;font-size:.88rem;color:var(--muted);background:transparent;border:0;border-radius:11px;padding:8px 6px;min-height:40px;white-space:normal}
+#app .mode-choice button[aria-pressed=true]{background:var(--ink);color:var(--bg,#101418);opacity:1;box-shadow:0 1px 5px #0002}
+#app .relay-detail-link{display:inline-flex;align-items:center;gap:6px;font:inherit;padding:0;background:none;color:inherit;border:0;min-height:36px;text-align:left;cursor:pointer}
+#app .quick-storage .quick-feedback{display:block;white-space:normal;overflow:visible;line-height:1.35;height:auto}
+#app .quick-item .quick-feedback small,#app .controls-workspace .control-row small{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+#app .mode-summary .quick-item{grid-column:1/-1}
+
+
+/* Match the summary and diagram edges. The mode row keeps its intrinsic height. */
+@media(min-width:1080px){
+ #app .commanddeck .overview-quick#overviewQuick{display:flex;flex-direction:column;align-self:stretch;gap:0}
+ #app .commanddeck #overviewQuick .obs-quick-heading{padding:6px 18px}
+ #app .commanddeck #overviewQuick .quick-equipment{display:flex!important;flex-direction:column;justify-content:flex-start;flex:1 0 auto;padding:0 8px 6px}
+ #app .commanddeck #overviewQuick .quick-equipment>.quick-item{flex:1 0 auto;min-height:58px;grid-template-columns:minmax(0,1fr) var(--switch-pair)!important;padding:3px 0!important}
+ #app .commanddeck #overviewQuick .quick-item h3{font-size:14px!important;overflow-wrap:normal;word-break:normal}
+ #app .commanddeck #overviewQuick .quick-item .accessory-detail{gap:6px;overflow-wrap:normal}
+ #app .commanddeck #overviewQuick .quick-item:has(.switch-pair){grid-template-columns:minmax(0,1fr) auto!important}
+ #app .commanddeck #overviewQuick .quick-item:has(.switch-pair) .quick-feedback{grid-area:1/2!important;padding-left:0!important;align-self:center!important;justify-self:end!important}
+ #app .commanddeck #overviewQuick .quick-item :is(.accessory-detail,h3){min-height:24px}
+ #app .commanddeck #overviewQuick .quick-item :is(.quick-feedback,.quick-choices){align-content:center}
+ #app .commanddeck #overviewQuick .quick-item .accessory-symbol{color:var(--ui-mint)}
+ #app .commanddeck #overviewQuick .quick-item .accessory-symbol svg{stroke:currentColor}
+ #app .commanddeck #overviewQuick .quick-item>.quick-feedback{font-size:12px!important;padding-left:0!important;overflow-wrap:normal}
+ #app .commanddeck #overviewQuick .quick-item>.quick-feedback small{font-size:12px}
+ #app .commanddeck #overviewQuick .quick-item .quick-choices .quick-ownership-row>span{font-size:11px!important}
+}
+
+/* The desktop header spans all three columns. Leave the touch area of each switch intact. */
+@media(min-width:1080px) and (max-height:805px){
+ #app .commanddeck #overviewQuick .obs-quick-heading{padding-block:2px}
+ #app .commanddeck #overviewQuick .quick-equipment{padding-bottom:1px}
+ #app .commanddeck #overviewQuick .quick-equipment>.quick-item{padding:1px 0!important;row-gap:0!important}
+ #app .commanddeck #overviewQuick .quick-equipment>.quick-item .quick-choices{row-gap:1px!important}
+}

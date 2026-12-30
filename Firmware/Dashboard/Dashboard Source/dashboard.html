@@ -1,0 +1,87 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Solstice</title>
+<script id="solstice-startup">
+/* @include startup.js */
+</script>
+
+<style>
+/* @include base.css */
+/* @include overview.css */
+/* @include power-layout.css */
+/* @include panels.css */
+/* @include ac-flow.css */
+/* @include controls.css */
+/* @include appearance.css */
+/* @include navigation.css */
+/* @include solar.css */
+/* @include landscape.css */
+/* @include charts.css */
+/* @include settings.css */
+/* @include obsidian.css */
+/* @include power-map.css */
+/* @include equipment.css */
+/* @include detail.css */
+/* @include history.css */
+/* @include chart-tools.css */
+/* @include power-colours.css */
+/* @include quick-controls.css */
+/* @include battery.css */
+</style>
+</head>
+<body>
+<div class="atmosphere" id="atmosphere"></div>
+<a class="skip-content" href="#app">Skip to dashboard content</a>
+<div class="shell">
+ <div class="app-toolbar"><header class="topbar"><div class="logo"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M7 25h26M10 30h20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 21a10 10 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 4v4M6 11l3 3m25-3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="brand"><b>Solstice</b><small id="version">Connecting</small></div><div class="spacer"></div><button class="iconbutton" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M19 12a7 7 0 1 0-2 5M20 12l-3-5"/></svg></button><div class="online" id="online"><i></i><span id="onlineText">Connecting</span></div></header>
+ <nav class="nav" id="nav" aria-label="Dashboard tabs"></nav></div>
+ <div class="previewtools" id="previewtools"><b>Preview devices</b><span id="previewDeviceToggles"></span></div>
+ <main id="app" tabindex="-1"><div class="startup-connection" role="status"><span class="startup-spinner" aria-hidden="true"></span><span>Connecting to controller…</span></div></main>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Device details"><section class="sheet modalbox"><button class="close" id="close" type="button" aria-label="Close details"></button><div id="modalbody"></div></section></div>
+<div class="toast" id="toast" role="status" aria-atomic="true"></div>
+<script>
+/* @include devices.js */
+/* @include overview.js */
+/* @include power-map.js */
+/* @include quick-controls.js */
+/* @include ac-flow.js */
+/* @include controls.js */
+/* @include settings-fields.js */
+/* @include device-wizard.js */
+/* @include conductors.js */
+/* @include commands.js */
+/* @include firmware-update.js */
+/* @include navigation.js */
+/* @include communications.js */
+</script>
+<script>
+/* @include page-charts.js */
+/* @include battery-solar.js */
+/* @include history.js */
+/* @include daily-charts.js */
+/* @include history-equipment.js */
+/* @include network.js */
+/* @include diagnostics.js */
+/* @include settings.js */
+/* @include graphs.js */
+/* @include history-client.js */
+/* @include history-requests.js */
+/* @include trends.js */
+/* @include daily-history.js */
+/* @include equipment-details.js */
+/* @include preview-devices.js */
+/* @include actions.js */
+/* @include settings-save.js */
+/* @include gestures.js */
+/* @include preview-settings.js */
+/* @include bootstrap.js */
+</script>
+<noscript><div style="position:fixed;z-index:99999;inset:20% 7% auto;padding:24px;background:#20313a;color:white;border-radius:20px;font:16px system-ui"><h2>Solstice</h2><p>Enable JavaScript in your browser to use the controller dashboard.</p></div></noscript>
+</body>
+</html>

@@ -1,0 +1,163 @@
+/* Shared dashboard surfaces, reading hierarchy and selection for both appearances. */
+:root{--ui-page:#000;--ui-surface:#1c1c1e;--ui-inset:#2c2c2e;--ui-elevated:#2c2c2e;--ui-elevated-inset:#3a3a3c;--ui-separator:#38383a;--ui-secondary:#b2b2ba;--ink:#f5f5f7}
+html[data-theme="light"]{--ui-surface:#fff;--glass:linear-gradient(145deg,#fff,#f5f5f5);--glass-rim:inset 0 1px 1px #fff,0 3px 12px #0000000a;--concept-card:var(--glass);--ui-field:linear-gradient(180deg,#fafafa,#f2f2f2);--ui-page:#f2f2f7;--ui-inset:#f2f2f7;--ui-elevated:#fff;--ui-elevated-inset:#f2f2f7;--ui-separator:#d4d8db;--ui-secondary:#535c63;--ink:#191d20}
+html,body,html[data-theme="light"] body{background:var(--ui-page);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+.atmosphere{display:none}
+.shell .topbar,html[data-theme="light"] .shell .topbar{background:var(--ui-page);border-color:var(--ui-separator)}
+.shell .brand small{color:var(--ui-secondary);letter-spacing:.05em}
+
+#app :is(.solar-name strong,.settings-category,.battery-panels .row b){font-weight:600}
+#app .solar-list{padding:var(--ui-inset-x,16px);overflow:visible;min-width:0}
+
+
+#app .solar-summary{background:var(--ui-surface);border-radius:0;color:var(--ink)}
+#app .settings-category::after{color:var(--ui-secondary);opacity:.75}
+#app .battery-panels .service-panel summary,#app .daily-details summary{min-height:44px;align-content:center;font-size:14px;font-weight:550;color:var(--ui-mint)}
+#app .history-graph,#app .daily-graph{background:var(--ui-surface);border-color:var(--ui-separator);box-shadow:none}
+#app .chart-inspect,#app .history-stat{border-radius:10px;background:var(--ui-inset);color:var(--ink);border:0}
+#app :is(.history-toolbar,.history-display,.history-tabs,.history-ranges) :is(button,select){min-height:44px}
+#app .history-toolbar .action,#app .history-display .action,#app .history-actions .action{border:0;border-radius:10px;background:var(--ui-inset);color:var(--ui-mint);font:600 14px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#app .history-actions .action.primary{background:var(--ui-selection-fill);color:var(--ui-selected-ink)}
+#app :is(.history-toolbar,.history-controls,.settings-panel) :is(input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea){background:var(--ui-inset);color:var(--ink);border-color:var(--ui-separator);border-radius:9px}
+#app .settings-panel .settings-fields>:is(.field,label.row){background:var(--ui-surface);color:var(--ink);border-color:var(--ui-separator)}
+#app .settings-family>div{background:var(--ui-surface)}
+#app .settings-search{border:0;border-radius:11px}
+#app .settings-category{color:var(--ink);min-height:44px}
+@media(min-width:721px){#app .settings-category.selected::after{visibility:hidden}} /* The highlighted desktop category is already open. */
+#app .settings-category.selected{color:var(--ui-mint);background:var(--ui-inset);box-shadow:none}
+#app .settings-family h4{color:var(--ui-secondary);font-size:13px;text-transform:none;letter-spacing:0}
+.modal .modalbox,html[data-theme="light"] .modal .modalbox{background:var(--ui-surface);color:var(--ink);border-color:var(--ui-separator);border-radius:20px}
+@media(hover:hover){#app :is(.solar-summary,.settings-category):hover{background:var(--ui-inset)}}
+@media(max-width:720px){
+ .shell .nav:not([hidden]){background:var(--ui-surface);gap:2px}
+ .shell .nav button.on,html[data-theme="light"] .shell .nav button.on{background:color-mix(in srgb,var(--ui-mint) 16%,var(--ui-surface));color:var(--ui-mint)}
+ .shell .nav button.on .tab-symbol{background:none;box-shadow:none}
+}
+
+/* Keep the upper bank for solar. Other DC inputs meet the bus from either side. */
+#busboard{--flow-gutter:clamp(10px,3vw,32px);--flow-columns:repeat(3,minmax(0,1fr))} /* One set of column centers for every source, junction and load. */
+#busboard .dc-flow-extension,#busboard .ac-flow-extension{display:grid;grid-template-columns:var(--flow-columns);column-gap:var(--flow-gutter)} /* Reserve the same three tracks in both regions. */
+#busboard .dc-flow-extension{align-items:center;row-gap:clamp(32px,5vw,65px);padding-bottom:28px}
+#busboard .dc-flow-extension>.circuit-heading{grid-column:1/-1;margin-bottom:-12px}
+#busboard .dc-flow-extension>.sourcebank{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:0}
+#busboard .dc-flow-extension>.sourcebank .solar-chargers{display:grid;grid-template-columns:repeat(var(--charger-columns),minmax(0,1fr));column-gap:var(--flow-gutter);row-gap:30px;justify-items:center}
+#busboard .sourcebank .solar-chargers>.map-device,#busboard .local-bank>.map-device,#busboard .dc-flow-extension>.sinkbank>.map-device{width:100%;max-width:124px;justify-self:center;flex:none}
+#busboard .local-bank{grid-row:3;display:grid;align-content:center;justify-items:center;gap:24px;min-width:0}
+#busboard .local-bank.left{grid-column:1}#busboard .local-bank.right{grid-column:3}
+#busboard .dc-flow-extension>.junction{grid-column:2;grid-row:3;display:flex;flex-direction:column;gap:3px;margin:0;padding:5px 3px;border:0;border-radius:12px;background:var(--ui-surface)}
+#busboard .dc-flow-extension>.junction .junction-mark{width:46px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--ui-mint) 12%,var(--ui-surface));color:var(--ui-mint)}
+#busboard .dc-flow-extension>.junction>span{text-transform:none}
+#busboard .dc-flow-extension>.sinkbank{grid-row:4;grid-column:1/-1;display:grid;grid-template-columns:var(--flow-columns);gap:20px var(--flow-gutter);justify-items:center}
+#busboard .dc-flow-extension>.sinkbank>.map-device{grid-column:auto;grid-row:auto}
+#busboard .ac-flow-extension{row-gap:24px;min-height:210px}
+#busboard .ac-flow-extension :is(.ac-source-group,.ac-flow-switch,.sinkbank){align-self:start;justify-self:center;min-width:0} /* Anchor the icon row independently of wrapped labels. */
+#busboard .ac-flow-extension .sinkbank{display:grid;width:100%;grid-template-columns:minmax(0,1fr);justify-items:center} /* The rightmost load shares its center with the DC load. */
+#busboard .dc-flow-extension>.sinkbank>.map-device[data-device="loads"]{grid-column:3;grid-row:1} /* Keep the DC load above AC loads even with fewer devices. */
+#busboard .dc-flow-extension>.sinkbank>.map-device[data-device="inverter"]{grid-column:2;grid-row:1} /* Keep the inverter above the transfer switch. */
+#busboard .ac-source-group{grid-column:1;grid-row:2}#busboard .ac-flow-switch{grid-column:2;grid-row:2}#busboard .ac-flow-extension .sinkbank{grid-column:3;grid-row:2}
+#busboard .ac-flow-extension:has(.flow-inlet) .sinkbank{grid-column:3;grid-row:3}
+#busboard .map-device .flow-reading,#busboard .map-device em{background:var(--ui-surface)}
+@media(max-width:600px){#busboard .sourcebank>.solar-chargers>.map-device,#busboard .dc-flow-extension>.sinkbank>.map-device{width:100%;max-width:100px}#busboard .dc-flow-extension{row-gap:34px}#busboard .map-device strong,#busboard .ac-flow-switch>span:not(.junction-mark){font-size:13px}#busboard .ac-flow-extension .map-device{max-width:110px}}
+
+/* Daily measurement boxes share the outer edges of the workspace below. */
+.commanddeck{--overview-gap:12px;--overview-columns:repeat(2,minmax(0,1fr))} /* Share the tracks and gutter between daily totals and equipment. */
+.commanddeck .overview-energy{margin:0 0 var(--overview-gap)}
+.commanddeck .overview-energy h2{margin:0 0 7px;font-size:17px;line-height:1.25;font-weight:650;color:var(--ink)}
+.commanddeck .energy-ledger{display:grid;grid-template-columns:var(--overview-columns);gap:var(--overview-gap);margin:0;padding:0;border:0}
+.commanddeck .ledger-item{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 16px 14px;border:1px solid var(--ui-separator);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ink)}
+.commanddeck .ledger-item:only-child{grid-column:1/-1} /* A single installed energy source uses the available space. */
+.commanddeck .ledger-item>span,.commanddeck .ledger-item>em{font-size:13px;line-height:1.25;font-style:normal;color:var(--ui-secondary)}
+.commanddeck .ledger-item>strong{font-size:clamp(22px,2vw,29px);font-weight:650;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.commanddeck .ledger-item small{font-size:.55em;font-weight:500;letter-spacing:0;color:var(--ui-secondary)}
+@media(max-width:760px){.commanddeck{--overview-gap:8px}.commanddeck .ledger-item{padding:10px 12px}}
+/* Keep Overview about the circuit. Everyday commands occupy one compact, shared panel. */
+.commanddeck .commandgrid{align-items:start;grid-template-columns:minmax(0,1fr) minmax(240px,29%)}
+.commanddeck .commandgrid:not(:has(>.reserve-rail)){grid-template-columns:minmax(0,1fr)}
+/* Align quick controls to the same card, section inset, and command baseline as the battery. */
+.commanddeck .overview-quick{grid-column:1/-1;margin:0;padding:0;min-width:0;border:1px solid var(--ui-separator);border-radius:var(--ui-radius);overflow:hidden;background:var(--ui-surface)}
+.commanddeck .overview-quick>h2,.commanddeck .overview-reserve>.rail-title,#busboard>.stage-heading h2{margin:0;font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.025em;text-transform:none;color:var(--ink)}
+.commanddeck .overview-quick>h2{padding:14px 16px 12px}
+.overview-quick .quick-equipment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--ui-separator);border-top:1px solid var(--ui-separator)}
+.overview-quick .quick-item{display:grid;grid-row:span 3;grid-template-rows:subgrid;min-width:0;margin:0;padding:12px 14px 6px;background:var(--ui-surface)}
+.overview-quick .quick-item>h3{align-self:start;margin:0;font-size:15px;line-height:1.25;font-weight:600;letter-spacing:-.012em;color:var(--ink)}
+.overview-quick .quick-feedback{min-width:0;min-height:17px}
+.overview-quick .quick-feedback .charger-charge-row{justify-content:flex-start;min-height:0;margin:0;padding:0;border:0;font-size:12px;line-height:17px;color:var(--ui-secondary)}
+.overview-quick .quick-feedback [role=alert]{margin:3px 0;font-size:12px}
+.overview-quick .quick-choices{align-self:end;min-width:0}
+.overview-quick .quick-choices>.overview-actions{position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;min-width:0;max-width:none;margin:0;padding:0 2px;gap:0;border:0;border-radius:0;background:none;box-shadow:none}
+.overview-quick .quick-choices .overview-action{box-sizing:border-box;height:44px}
+/* Overview owns one switch for live commands and saved preferences, including device setup. */
+:root{--switch-width:51px;--switch-height:31px;--switch-thumb:25px;--switch-inset:2px;--switch-travel:calc(var(--switch-width) - var(--switch-height));--switch-target:52px;--switch-hit:44px;--output:104px;--toggle:59px;--switch-gap:clamp(10px,4vw,19px);--switch-pair:calc(var(--output) + var(--switch-gap) + var(--toggle));--switch-centre:calc(var(--toggle) + var(--switch-gap) + var(--output) / 2);--switch-rail:min(100%,23rem)} /* All surfaces inherit the same two centers. */
+@media(min-width:1080px){:root{--output:62px;--toggle:74px;--switch-gap:19px}} /* Follow the compact Overview side column. */
+:is(#app,#modal) .quick-power-switch{display:inline-grid;place-items:center;box-sizing:border-box;min-width:var(--switch-target);width:var(--switch-target);min-height:var(--switch-hit);flex:none;padding:0;border:0;background:transparent;cursor:pointer;box-shadow:none} /* The entire target works without enlarging the track. */
+:is(#app,#modal) :is(.quick-switch-track,input[type="checkbox"][role="switch"]){appearance:none;display:block;position:relative;box-sizing:border-box;width:var(--switch-width);min-width:var(--switch-width);height:var(--switch-height);min-height:var(--switch-height);flex:none;margin:0;padding:0;border:1px solid var(--ui-separator);border-radius:99px;background:var(--ui-inset);cursor:inherit;box-shadow:none} /* One track for device, control, setup and Overview switches. */
+:is(#app,#modal) :is(.quick-switch-track,input[type="checkbox"][role="switch"])::before{content:"";position:absolute;left:var(--switch-inset);top:var(--switch-inset);width:var(--switch-thumb);height:var(--switch-thumb);border-radius:50%;background:#f2f7f9;box-shadow:0 1px 4px #0004;transition:transform .18s ease} /* Move the thumb without moving any text. */
+:is(#app,#modal) :is(.quick-power-switch[aria-checked="true"] .quick-switch-track,input[type="checkbox"][role="switch"]:checked){background:#8fdec2;border-color:#8fdec2} /* Same light-theme selection in forms and live controls. */
+:is(#app,#modal) :is(.quick-power-switch[aria-checked="true"] .quick-switch-track,input[type="checkbox"][role="switch"]:checked)::before{transform:translateX(var(--switch-travel));background:white} /* Complete the same travel in either theme. */
+:is(#app,#modal) .quick-power-switch[data-unknown] .quick-switch-track::before{width:12px;height:2px;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:1px;box-shadow:none} /* A missing reading cannot imply Off. */
+:is(#app,#modal) :is(.quick-power-switch,input[type="checkbox"][role="switch"]):disabled{opacity:.55;cursor:default} /* Disabled switches retain the same size. */
+:is(#app,#modal) :is(.quick-power-switch,input[type="checkbox"][role="switch"]):focus-visible{outline:2px solid var(--ui-mint);outline-offset:3px} /* Preserve visible keyboard focus. */
+@media(prefers-reduced-motion:reduce){:is(#app,#modal) :is(.quick-switch-track,input[type="checkbox"][role="switch"])::before{transition:none}} /* Respect motion preferences. */
+@media(forced-colors:active){:is(#app,#modal) :is(.quick-switch-track,input[type="checkbox"][role="switch"])::before{background:ButtonText}:is(#app,#modal) :is(.quick-power-switch[aria-checked="true"] .quick-switch-track,input[type="checkbox"][role="switch"]:checked)::before{background:Highlight}} /* Keep the thumb visible in high contrast. */
+@media(max-width:720px){.commanddeck .commandgrid{grid-template-columns:minmax(0,1fr)}.commanddeck .overview-quick{grid-row:3}}
+@media(max-width:480px){.overview-quick .quick-equipment{grid-template-columns:minmax(0,1fr)}.overview-quick .quick-item{grid-row:auto;grid-template: auto auto / minmax(0,.82fr) minmax(0,1.18fr);align-items:center;column-gap:8px;padding:7px 12px}.overview-quick .quick-item>h3{grid-area:1/1;align-self:end}.overview-quick .quick-feedback{grid-area:2/1;align-self:start}.overview-quick .quick-choices{grid-area:1/2/3/3;align-self:center}.overview-quick .quick-item:has(.quick-feedback:empty)>h3{grid-row:1/3;align-self:center}}
+
+/* On a laptop, keep the complete diagram beside battery status and direct controls. */
+@media(min-width:1000px){
+ .shell{width:100%;padding-inline:clamp(18px,2.2vw,46px)}
+ .shell .topbar{height:55px}.shell .nav{padding-block:5px 6px}
+}
+@media(min-width:721px){
+ /* Overview inherits the same title and spacing as the other five tabs. */
+ .commanddeck .commandgrid{grid-template-columns:var(--overview-columns);grid-template-rows:auto 1fr;grid-template-areas:"map reserve" "map quick";gap:var(--overview-gap);align-items:stretch}
+ .commanddeck .power-flow-stack{grid-area:map;align-self:start}.commanddeck .overview-quick{grid-area:quick;margin:0;align-self:start;min-width:0}.commanddeck .overview-quick>h2{align-self:start}
+ .commanddeck .commandgrid:not(:has(>.reserve-rail)){grid-template-columns:var(--overview-columns);grid-template-areas:"map quick";grid-template-rows:auto}
+ .overview-quick .quick-equipment{grid-template-columns:minmax(0,1fr);gap:0;background:var(--ui-surface)} /* In the desktop side column, scan one equipment name and one action per row. */
+ .overview-quick .quick-item{grid-row:auto;grid-template:auto auto / minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:0 10px;margin:0 14px;padding:8px 0;border-bottom:1px solid var(--ui-separator)} /* Use inset separators and intrinsic height instead of stretching the controls to match the diagram. */
+ .overview-quick .quick-item:last-child{border-bottom:0}.overview-quick .quick-item>h3{grid-area:1/1;align-self:end}.overview-quick .quick-feedback{grid-area:2/1;align-self:start}.overview-quick .quick-item:has(.quick-feedback:empty)>h3{grid-row:1/3;align-self:center}.overview-quick .quick-choices{grid-area:1/2/3/3;align-self:center} /* Keep names and readbacks together. */
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ #busboard>.stage-heading{padding:14px 16px 0}#busboard .dc-flow-extension{row-gap:clamp(34px,3.2vw,54px);padding:12px 0 24px}
+ #busboard .dc-flow-extension>.circuit-heading{margin:0}
+ #busboard .ac-flow-extension{min-height:0;row-gap:24px;padding:16px 0}#busboard .ac-source-nodes{justify-content:space-evenly;}
+  /* Anchor the footer to the shared lower card edge. */
+}
+
+/* Land conductors on the icons; keep status text legible without painting a blank card over each wire. */
+#busboard .map-device,#busboard .ac-flow-extension>.ac-flow-switch{background:transparent;box-shadow:none} /* Only the symbol covers its wire ports. */
+#busboard .map-device>strong,#busboard .map-device>em{background:var(--ui-surface)}
+@media(min-width:1000px){
+ .shell .nav{top:55px}
+}
+@media(min-width:721px){
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ #busboard .ac-source-nodes{flex-direction:column;gap:4px}
+ #busboard .ac-source-nodes{align-items:center} /* Align line and generator on the same source rail. */
+}
+
+.battery-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-group-gap);width:100%;min-width:0} /* Use the same uninterrupted page width as Solar. */
+#app .battery-panels>.sheet{min-width:0;margin:0;padding:var(--ui-inset-x);border:1px solid var(--ui-separator);border-radius:var(--ui-radius);background:var(--ui-surface)} /* Use the same surface treatment as the other tabs. */
+.battery-hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);column-gap:clamp(14px,3vw,40px);align-items:center} /* Anchor the gauge next to its readings on every screen size. */
+.battery-hero>header{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px} /* Let a longer configured name wrap before the pack state. */
+.battery-hero h2,.battery-subpanel h3{margin:0;color:var(--ink);font-size:clamp(16px,1.5vw,21px);line-height:1.25;letter-spacing:-.025em} /* Keep information headers below the shared page title. */
+.battery-hero-gauge{display:contents}.battery-hero .reserve-gauge{grid-column:1;grid-row:2/4;width:100%;max-width:180px;margin:0 auto} /* Reuse the existing gauge markup and its measurement formatting. */
+.battery-pack-power{grid-column:2;grid-row:2;align-self:end;display:grid;color:var(--ui-secondary);font-size:13px}.battery-pack-power strong{color:var(--ink);font-size:clamp(28px,4vw,46px);font-weight:650;letter-spacing:-.05em;line-height:1.1;font-variant-numeric:tabular-nums} /* Give the measured pack power one clear visual priority. */
+.battery-hero .reserve-measures{grid-column:2;grid-row:3;align-self:start;margin:10px 0 0;padding:0;max-width:560px} /* Keep voltage, direction and spread in one supporting line. */
+.pack-condition{display:inline-flex;align-items:center;color:var(--ui-secondary);font-size:13px}.pack-condition::before{content:"";margin-right:7px;width:9px;height:9px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%}.pack-condition.clear::before{background:var(--ui-mint);border-color:var(--ui-mint)}.pack-condition.alert::before{background:var(--amber);border-color:var(--amber);border-radius:2px;transform:rotate(45deg)} /* Pair protection wording with both shape and color. */
+.battery-subpanel .cells,.battery-subpanel>.rows{margin-top:12px}.reading-unavailable{grid-column:1/-1;color:var(--ui-secondary)} /* Reserve an explicit state when cell telemetry is absent. */
+@media(max-width:630px){.battery-panels{grid-template-columns:minmax(0,1fr)}.battery-hero{grid-template-columns:minmax(95px,38%) minmax(0,1fr);gap:8px 12px}.battery-hero .reserve-gauge{grid-row:2;max-width:145px}.battery-hero .reserve-measures{grid-column:1/-1;grid-row:3;margin:4px 0 0}.battery-pack-power{align-self:center}.battery-hero>header{margin-bottom:0}.battery-cells{grid-column:auto}} /* Keep the summary compact and support direct top-to-bottom reading on phones. */

@@ -1,0 +1,65 @@
+/* AC is one continuation of the DC canvas: Source B alternatives on the left,
+   Source A inverter on the right, one transfer switch in the middle, and one
+   bottom AC-load node. */
+.busboard:has(.ac-flow-extension){min-height:1060px}
+.ac-flow-extension{top:610px;height:450px;pointer-events:none}
+.ac-flow-extension .ac-source-group{position:absolute;top:70px;transform:none;z-index:4;pointer-events:none}
+.ac-flow-extension .ac-source-b{left:34px;}
+.ac-flow-extension .ac-source-a{right:34px;width:25%}
+
+.ac-flow-extension .ac-source-nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.ac-flow-extension .ac-source-a .ac-source-nodes{grid-template-columns:minmax(0,1fr)}
+.ac-flow-extension .map-device{pointer-events:auto;width:100%;max-width:210px;justify-self:center}
+.ac-flow-extension .map-device .object{width:58px;height:58px;margin-bottom:8px}
+.ac-flow-extension .map-device .icon-glyph{width:34px;height:34px}
+.ac-flow-extension .map-device strong{font-size:12px;line-height:1.35;font-weight:550}
+.ac-flow-extension .map-device em{font-size:9px}
+.ac-flow-extension .junction{top:45%;z-index:5;pointer-events:auto;cursor:pointer}
+.ac-flow-extension .junction-mark{margin-bottom:9px}
+.ac-flow-extension .sinkbank{left:30px;right:30px;bottom:8px;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;pointer-events:none}
+.ac-flow-extension .sinkbank .map-device{max-width:240px}
+
+@media(max-width:760px){.busboard:has(.ac-flow-extension){min-height:1110px}.ac-flow-extension{top:600px;height:510px}.ac-flow-extension .ac-source-group{top:44px;transform:none}.ac-flow-extension .ac-source-a{right:10px;width:29%}.ac-flow-extension .ac-source-nodes{gap:8px}.ac-flow-extension .map-device .object{width:48px;height:48px}.ac-flow-extension .map-device .icon-glyph{width:28px;height:28px}.ac-flow-extension .map-device strong{font-size:10px}.ac-flow-extension .map-device em{font-size:8px}.ac-flow-extension .junction{top:45%}.ac-flow-extension .sinkbank{left:14px;right:14px;bottom:12px}}
+@media(max-width:420px){.busboard:has(.ac-flow-extension){min-height:1090px}.ac-flow-extension{top:580px;height:510px}.ac-flow-extension .ac-source-group{top:38px;transform:none}.ac-flow-extension .ac-source-b{left:10px;width:56%}.ac-flow-extension .ac-source-a{right:7px;width:28%}.ac-flow-extension .map-device .object{width:43px;height:43px;border-radius:12px}.ac-flow-extension .map-device .icon-glyph{width:25px;height:25px}.ac-flow-extension .map-device strong{font-size:9px}.ac-flow-extension .map-device em{font-size:8px}.ac-flow-extension .sinkbank{left:10px;right:10px;bottom:10px}}
+/* Keep the DC load row below the bus junction after the load-group label was
+ * moved to the bottom of the sink group. The canvas uses these same rendered
+ * anchors, so the connector follows the repaired node instead of the old lane. */
+.dc-flow-extension .sinkbank{bottom:58px}
+@media(max-width:760px){.dc-flow-extension .sinkbank{bottom:72px}}
+@media(max-width:420px){.dc-flow-extension .sinkbank{bottom:78px}}
+.dc-flow-extension .sinkbank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;justify-items:center;row-gap:10px}
+.dc-flow-extension .sinkbank .map-device{width:100%;max-width:210px}
+
+/* The common power grid owns sink placement on every screen size. */
+/* Keep both measured-flow zones inside their own diagram, including wrapped
+   source rows. Earlier source-count rules must not shrink the combined stage. */
+.commandgrid .power-flow-stack .busboard{--dc-zone-height:610px;--ac-zone-height:450px}
+.commandgrid .power-flow-stack .busboard:has(.ac-flow-extension){min-height:calc(var(--dc-zone-height) + var(--ac-zone-height) + 40px)}
+.commandgrid .power-flow-stack .dc-flow-extension{height:var(--dc-zone-height)}
+.commandgrid .power-flow-stack .ac-flow-extension{top:var(--dc-zone-height);height:var(--ac-zone-height)}
+.commandgrid .power-flow-stack .busboard .dc-flow-extension .junction{top:49%}
+@media(max-width:760px){
+ .commandgrid .power-flow-stack .busboard{--dc-zone-height:700px;--ac-zone-height:450px}
+ .commandgrid .power-flow-stack .busboard:has(.sourcebank .map-device:nth-of-type(5)){--dc-zone-height:780px}
+ .commandgrid .power-flow-stack .busboard .dc-flow-extension .junction{top:49%}
+ .commandgrid .power-flow-stack .busboard .ac-flow-extension .junction{top:49%}
+ 
+}
+/* Configured solar chargers stay on top, local chargers underneath. */
+.ac-flow-extension .ac-source-b{width:27%}
+.ac-flow-extension .ac-source-b .ac-source-nodes{grid-template-columns:minmax(0,1fr);gap:26px}
+@media(max-width:760px){.ac-flow-extension .ac-source-b{left:10px;width:32%}.ac-flow-extension .ac-source-b .ac-source-nodes{gap:22px}}
+.dc-flow-extension .sourcebank{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+
+.dc-flow-extension .charger-row{width:100%;display:grid;grid-template-columns:repeat(var(--charger-columns),minmax(0,1fr));gap:14px;align-items:start;justify-items:center}
+.dc-flow-extension .charger-row .map-device{grid-column:auto;max-width:170px}
+@media(max-width:760px){.dc-flow-extension .charger-row{gap:10px}.dc-flow-extension .charger-row .map-device .object{width:48px;height:48px}.dc-flow-extension .charger-row .map-device strong{font-size:10px}}
+/* One compact phone size across DC/AC sources, loads and junctions. */
+@media(max-width:760px){
+ .commandgrid .busboard .map-device .object,.commandgrid .busboard .junction-mark{width:38px;height:38px;border-radius:11px}
+ .commandgrid .busboard .map-device .icon-glyph,.commandgrid .busboard .junction-mark .icon-glyph{width:22px;height:22px}
+ .commandgrid .busboard .system-link .icon-glyph{width:22px;height:22px}
+}
+.health-readings{display:grid;gap:12px;max-width:840px}.diagnostic-detail{padding:2px 0;border-top:1px solid var(--hair)}.diagnostic-detail summary{padding:12px 0;cursor:pointer;overflow-wrap:anywhere}.diagnostic-detail>.rows{margin-left:12px}.health-readings .row>*{min-width:0;overflow-wrap:anywhere}.reading-health #nav,.reading-health #previewtools{display:none}.reading-health #healthStamp{margin:8px 0 16px}
+.history-load-status{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:13px;font-weight:600}.history-load-status[hidden]{display:none}.history-load-status::before{content:"";width:13px;height:13px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:history-loading .8s linear infinite}@keyframes history-loading{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.history-load-status::before{animation:none}}
+

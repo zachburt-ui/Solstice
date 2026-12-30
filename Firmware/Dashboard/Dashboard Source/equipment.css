@@ -1,0 +1,303 @@
+/* Obsidian — second-level surfaces, compact board I/O and legible cell voltage tiles.
+   Keep this layer scoped to the revised controls, battery cells and submenu surfaces. */
+#app .controls-jumps{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+#app .controls-jumps .manual-jump{font-size:13px;white-space:nowrap}
+#app #digital-inputs,#app #relay-overrides{scroll-margin-top:6rem}
+#app .controls-workspace .control-section{margin-top:18px}
+#app .controls-workspace .control-section-heading{margin:0 3px 9px}
+#app .controls-workspace .relay-bank{display:block;padding:0;overflow:hidden}
+#app .controls-workspace .relay-bank>.output-command{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:0;padding:5px var(--ui-inset-x);min-height:58px;border:0;border-bottom:1px solid var(--ui-separator);border-radius:0;box-shadow:none}
+#app .controls-workspace .relay-bank>.output-command:last-child{border-bottom:0}
+#app .relay-bank .channel-card-head{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-width:0}
+#app .relay-bank .relay-label{display:flex;align-items:baseline;gap:10px;min-width:0;text-align:left}
+#app .relay-bank .relay-label .kicker{flex:0 0 30px;white-space:nowrap;font-size:12px;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--ui-secondary)}
+#app .relay-bank .relay-label strong{min-width:0;overflow-wrap:anywhere;line-height:1.25;font-size:15px;font-weight:600}
+#app .relay-bank .channel-card-head>.charger-charge-row{min-height:0;margin:0 0 0 40px;font-size:12px;line-height:1.3;white-space:normal;text-align:left}
+#app .relay-bank .relay-switches{display:grid;grid-template-columns:var(--output) var(--toggle);align-items:center;justify-items:center;gap:var(--switch-gap);margin:0} /* Keep the Output and Auto centres aligned on every row. */
+#app .relay-bank .relay-switches>.quick-ownership-row{grid-area:1/1;display:flex;align-items:center;justify-content:center;border:0;margin:0;padding:0;min-height:var(--switch-hit)} /* Never move the switch when its action changes. */
+#app .relay-bank .relay-switches>.quick-ownership-row>span{display:none}
+#app .relay-bank .relay-switches .quick-power-switch{min-width:var(--switch-target);width:var(--output);flex:0 0 var(--output);min-height:var(--switch-hit);padding:0;justify-content:center} /* Centre the standard track within its full touch target. */
+#app .relay-bank-note{font-size:13px;color:var(--ui-secondary);line-height:1.4;margin:0;padding:10px var(--ui-inset-x);border-bottom:1px solid var(--ui-separator)}
+#app .controls-workspace .input-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0;overflow:hidden;background:var(--ui-surface)}
+#app .controls-workspace .input-list>.input-card{padding:10px var(--ui-inset-x);min-height:61px;border:0;border-bottom:1px solid var(--ui-separator);border-radius:0;box-shadow:none;margin:0;display:block}
+#app .controls-workspace .input-list>.input-card:nth-child(odd){border-right:1px solid var(--ui-separator)}
+#app .controls-workspace .input-card .channel-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
+/* Keep both banks aligned, with one compact transfer summary above them. */
+#app .io-transfer-summary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--ui-surface);font-size:14px}
+#app .io-transfer-summary span,#app .relay-role{color:var(--ui-secondary);font-size:12px}
+#app .relay-bank .relay-auto-control{grid-area:1/2;display:flex;align-items:center;justify-content:center;min-width:var(--toggle);min-height:var(--switch-hit)} /* Give Auto the same reserved column on all eight rows. */
+#app .relay-bank .relay-auto-control>.quick-ownership-row{display:grid;grid-template-rows:auto var(--switch-hit);place-items:center;gap:0;min-width:var(--toggle);min-height:var(--switch-hit);margin:0;padding:0;border:0} /* Stack the Auto name over its standard touch target. */
+#app .relay-bank .relay-auto-control>.quick-ownership-row>span{display:block;margin:0;color:var(--ui-secondary);font-size:12px;line-height:1.1;text-align:center} /* Keep the short label visible beside each output. */
+#app .relay-bank .relay-auto-control .full-switch-label{display:none} /* Use the compact label in the fixed Auto column. */
+#app .relay-bank .relay-auto-control .short-switch-label{display:inline} /* Say Auto without widening the switch column. */
+#app .relay-bank .relay-auto-control .quick-power-switch{min-width:var(--switch-target);width:var(--toggle);min-height:var(--switch-hit);padding:0;justify-content:center} /* Reuse the shared Solstice switch geometry. */
+#app .controls-workspace .output-list .input-card .channel-card-head{grid-template-columns:minmax(0,1fr) auto 36px;gap:4px}
+#app .controls-workspace .output-list .input-card .relay-detail-link{padding:0;min-width:36px;min-height:44px;justify-self:end;font-size:22px;color:var(--ui-secondary)}
+#app .controls-workspace .input-list .di-bank-note{grid-column:1/-1;margin:0;padding:12px 14px;color:var(--ui-secondary);font-size:12px;line-height:1.4}
+#app .controls-workspace .input-list>.input-card{min-height:68px}
+#app .controls-workspace .input-list .di-readback{min-width:0}
+#app .controls-workspace .input-list .di-readback .charger-charge-row{text-align:right;white-space:normal}
+#app .controls-workspace .output-list .di-signal{letter-spacing:0}
+#app .controls-workspace .output-list .di-readback .fault{color:var(--ui-red,#f45c58)}
+#app .controls-workspace .input-card .di-identity{display:flex;flex-direction:row;gap:8px;align-items:center;min-width:0}
+#app .di-channel{border:1px solid var(--ui-separator);border-radius:6px;padding:5px 5px;font-size:11px;color:var(--ui-secondary);font-weight:650;flex:0 0 auto}
+#app .controls-workspace .input-card h3{font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#app .di-readback{display:flex;align-items:flex-end;flex-direction:column;gap:4px}
+#app .di-readback .charger-charge-row{margin:0;font-size:12px;line-height:1.15;white-space:nowrap}
+#app .di-signal{font-size:12px;line-height:1.2;font-weight:500;letter-spacing:0;color:var(--ui-secondary);text-align:right} /* A voltage indication is secondary to the assigned equipment state. */
+@media(max-width:720px){#app .controls-workspace .input-list{grid-template-columns:1fr}#app .controls-workspace .input-list>.input-card:nth-child(odd){border-right:0}#app .controls-jumps{gap:0}#app .controls-jumps a+a{margin-left:14px}#app .page-heading:has(.controls-jumps){flex-wrap:wrap;gap:2px 12px}#app .controls-jumps .manual-jump{font-size:12px}#app .controls-workspace .relay-bank>.output-command{padding-block:7px;gap:5px}}
+/* One row of measurements shares the Battery surface. */
+#app .battery-cells .cell-heading{align-items:center;gap:10px;margin:0 0 15px}
+#app .battery-cells .cell-spread{display:grid;gap:2px;text-align:right}
+#app .battery-cells .cell-spread span{font-size:11px;line-height:1.2}#app .battery-cells .cell-spread strong{font-size:21px;letter-spacing:-.03em;color:var(--ink);font-weight:700}
+#app .battery-cells .cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:var(--ui-group-gap);margin:0} /* Fit enabled cells without empty slots. */
+#app .battery-cells .obs-cell{display:grid;grid-template-rows:auto auto 9px auto;align-content:start;text-align:left;gap:6px;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;--cell-accent:var(--ui-mint)} /* Readouts share the list instead of becoming a stack of tiles. */
+#app .battery-cells .obs-cell:before{display:none}
+#app .battery-cells .obs-cell.min{--cell-accent:#a0b0a7}#app .battery-cells .obs-cell.max{--cell-accent:#83f5cf}
+#app .battery-cells .obs-cell .cell-label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;width:100%;min-width:0}
+#app .battery-cells .obs-cell .cell-label span{font-size:12px;line-height:1.2;font-weight:550;white-space:nowrap;order:0;color:var(--ui-secondary)}
+#app .battery-cells .obs-cell .cell-label .cell-edge{color:var(--cell-accent);font-size:10px;border:1px solid color-mix(in srgb,var(--cell-accent) 45%,transparent);border-radius:5px;padding:2px 5px}
+#app .battery-cells .obs-cell>b{font-size:clamp(22px,2.25vw,31px);font-weight:720;letter-spacing:-.045em;line-height:1.1;color:var(--ink);white-space:nowrap}
+#app .battery-cells .obs-cell>b small{font-size:12px;letter-spacing:0;color:var(--ui-secondary);font-weight:500}
+#app .battery-cells .cell-voltage-track{width:100%;height:8px;border-radius:9px;background:var(--ui-inset);border:1px solid var(--ui-separator);overflow:hidden}
+#app .battery-cells .cell-voltage-track>i{height:100%;display:block;border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--cell-accent) 60%,white),var(--cell-accent) 58%,color-mix(in srgb,var(--cell-accent) 68%,black));box-shadow:0 0 8px color-mix(in srgb,var(--cell-accent) 50%,transparent)}
+#app .battery-cells .obs-cell .cell-millivolts{order:0;font-size:11px;line-height:1.15;color:var(--ui-secondary)}
+/* One compact instrument strip, one row per controlled device. */
+#app .view .controls-workspace{gap:14px;width:100%;max-width:none;margin:0} /* Use the same title and outer edges as History at every width. */
+#app .control-head{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;width:100%} /* Keep the title, selector and status row on History lines. */
+#app .control-head .obs-history-context{margin-bottom:5px} /* The second strip starts 12 px after the context, as on History. */
+#app .controls-workspace .control-head .input-strip{grid-auto-columns:minmax(44px,1fr);gap:clamp(0px,calc((100% - 352px)/7),3px);padding-block:3px;min-height:52px} /* Permit strip-only scrolling where eight full touch targets cannot fit. */
+#app .controls-workspace .control-head .input-strip button{display:grid;place-items:center;align-content:center;gap:5px;min-height:44px;padding:0;font-size:12px} /* Keep the indicator above its name within the same selector. */
+#app .controls-workspace .control-head .input-strip button[aria-expanded=true]{background:var(--ui-selection-fill);color:var(--ui-selected-ink)} /* Identify the expanded channel without changing its indicator. */
+#app .input-strip button[aria-expanded=true] i{outline:1px solid var(--ui-selected-ink)} /* Preserve the dot against a mint selection. */
+#app .input-strip i{width:8px;height:8px;border-radius:50%;background:#596770}
+#app .input-strip [data-tone=charging] i{background:var(--ui-mint);box-shadow:0 0 9px var(--ui-mint)}
+#app .input-strip [data-tone=unavailable] i{background:none;border:1px dashed currentColor}
+#app #inputDetail:not([hidden]){padding:12px 10px 4px;border-top:1px solid var(--ui-separator)}
+#app #inputDetail .row{min-height:34px}
+/* The control surface has one set of columns, one reading rhythm and one rail. */
+#app .view .control-banks .command-lists{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;padding:0;gap:0;overflow:hidden;margin:0;min-width:0} /* Use Solar's continuous surface at full content width. */
+#app .command-lists>:is(.primary-controls,.equipment-bank,.solar-bank){box-sizing:border-box;min-width:0;padding:0 var(--ui-inset-x);margin:0} /* Every family starts at the same inset. */
+#app .command-lists>:not(:first-child){border-top:1px solid var(--ui-separator)} /* Separate whole lists on narrow displays. */
+#app .command-lists :is(.equipment-labels,.battery-bank>h2){display:grid;grid-template-columns:minmax(0,1fr) var(--output) var(--toggle);align-items:center;gap:0 var(--switch-gap);min-height:48px;margin:0;color:var(--ui-secondary);font-size:13px;font-weight:600} /* Headings share the switch centrelines. */
+#app .command-lists .equipment-labels>span{text-align:center;font-size:12px;line-height:1.2} /* Keep the two captions keyed to their columns. */
+#app .command-lists .equipment-labels>h2,#app .command-lists .battery-bank>h2{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.018em;color:var(--ink);margin:0;min-width:0;overflow-wrap:anywhere} /* All groups use the same title. */
+#app .command-lists .primary-controls .equipment-labels,#app .command-lists .primary-controls .battery-bank>h2{grid-template-columns:minmax(0,1fr)} /* No caption columns compete with the full name of a bank. */
+#app .command-lists .battery-bank{margin:0;padding:0;min-width:0} /* One list can include several independently named batteries. */
+#app .command-lists .battery-bank:not(:first-child){border-top:1px solid var(--ui-separator)} /* Keep additional banks separated in reading order. */
+html:root #app .view .command-lists section.quick-item{display:grid;grid-template:auto auto/minmax(0,1fr) var(--output) var(--toggle);gap:2px var(--switch-gap);align-items:center;min-width:0;min-height:64px;margin:0;padding:9px 0;border:0!important;border-top:1px solid var(--ui-separator)!important;background:none!important;box-shadow:none!important;border-radius:0} /* Rows are contents of a shared surface, never independent cards. */
+#app .command-lists .quick-item>h3{grid-area:1/1;align-self:end;justify-content:start;margin:0;min-width:0;min-height:0;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere} /* Keep longer equipment names within the label column. */
+#app .command-lists .quick-item:has(>.quick-feedback:empty)>h3{grid-row:1/3;align-self:center} /* Do not reserve a phantom status line. */
+#app .command-lists .quick-item>.quick-feedback{grid-area:2/1;align-self:start;text-align:left;min-width:0;min-height:0;padding:0;color:var(--ui-secondary);font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere} /* Keep measurements attached to the name. */
+#app .command-lists .quick-feedback:empty,#app .command-lists .accessory-symbol,#app .command-lists .quick-ownership-row>span{display:none} /* The header already identifies the action. */
+#app .command-lists .quick-feedback small{display:block;font-size:12px} /* Long states take another line without moving the switch. */
+#app .command-lists .quick-feedback .charger-charge-row{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;margin:0;padding:0;min-height:0;justify-content:start;font:inherit;white-space:normal} /* Keep the wattage beside the state with room to wrap. */
+#app .command-lists .quick-item .accessory-detail{min-height:0;min-width:0;display:inline;position:static;margin:0;padding:0;color:inherit;font:inherit;cursor:pointer;white-space:normal} /* Preserve direct equipment navigation. */
+#app .command-lists .quick-item>.quick-choices{grid-area:1/2/3/4;display:grid;grid-template-columns:var(--output) var(--toggle);align-items:center;gap:var(--switch-gap);border:0;padding:0;min-width:0} /* A single switch always occupies the first slot. */
+#app .command-lists .quick-choices>.quick-ownership-row{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;justify-self:stretch;min-height:var(--switch-hit);padding:0;margin:0;border:0} /* Use one hit area in all three lists. */
+#app .view .command-lists :is(.equipment-bank,.solar-bank,.battery-bank){min-width:0} /* Reuse every switch row inside a device or the bank summary. */
+#app .battery-readings .battery-output-list{display:grid;margin:0;padding-block:var(--ui-inset-x);border-radius:0;background:none;box-shadow:none;grid-template-columns:minmax(0,1fr);grid-column:1/-1;column-gap:calc(2 * var(--ui-inset-x));min-width:0} /* Continue on the existing Battery grid. */
+#app .battery-output-list>.equipment-bank,#app .view .equipment-commands>.equipment-bank{padding:0} /* The shared surface already owns the inset. */
+#app .view .equipment-commands{min-width:0;padding:0 var(--ui-inset-x);margin:0} /* Align command text and switches with the readings above. */
+#app .command-lists.equipment-commands .equipment-bank{width:var(--switch-rail);max-width:100%;justify-self:start} /* Keep a single device command close to its label. */
+@media(min-width:900px){#app .battery-readings .battery-output-list{grid-template-columns:repeat(2,minmax(0,1fr))}#app .battery-output-list>:nth-child(even){border-left:none;border-top:0}#app .battery-output-list>:last-child:nth-child(odd){grid-column:1/-1}} /* Place the heater beside the last battery when a column is available. */
+@media(min-width:760px) and (max-width:1079px){#app .view .control-banks .command-lists{grid-template-columns:repeat(2,minmax(0,1fr))}#app .control-banks .command-lists>:nth-child(even){border-top:0;border-left:1px solid var(--ui-separator)}#app .control-banks .command-lists>:last-child:nth-child(odd){grid-column:1/-1}} /* Pair groups on tablets and let the final list use the row. */
+@media(min-width:1080px){#app .view .control-banks .command-lists{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none}#app .control-banks .command-lists>:not(:first-child){border-top:0;border-left:1px solid var(--ui-separator)}} /* Divide every desktop row equally among the installed groups. */
+/* Both command surfaces show the two ends of each switch in the same order. */
+#app .control-banks{display:contents}
+#app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-item:has(.switch-pair){display:grid;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;gap:0 6px;align-items:center}
+#app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-item:has(.switch-pair)>h3{grid-area:1/1!important;min-height:24px;margin:0}
+#app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-item:has(.switch-pair)>.quick-feedback{grid-area:1/2!important;justify-self:end;padding:0!important;font-size:13px}
+#app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-item:has(.switch-pair)>.quick-feedback:empty{display:none}
+#app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-item:has(.switch-pair)>.quick-choices{grid-area:2/1/3/3!important;width:100%;display:block!important;border:none;padding:0}
+#app .quick-choices .switch-pair{display:grid;width:100%;box-sizing:border-box;align-items:center;grid-template-columns:minmax(0,1fr) var(--switch-target) minmax(0,1fr);gap:4px;min-height:44px} /* Centre independent cards outside a shared list. */
+#app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-choices .switch-pair{grid-template-columns:minmax(0,1fr) var(--switch-target) calc(var(--switch-centre) - var(--switch-target) / 2 - 4px)} /* Deduct the half switch and label gap from the shared Output centre. */
+html:root #app .commanddeck #overviewQuick .quick-item:has(.quick-choices>.quick-ownership-row){grid-template-columns:minmax(0,1fr) var(--switch-pair)!important}
+#app .commanddeck #overviewQuick .quick-item .quick-choices:has(>.quick-ownership-row){grid-template-columns:var(--output) var(--toggle)!important;column-gap:var(--switch-gap)!important}
+#app .equipment-bank .quick-choices>.quick-ownership-row{width:100%;justify-content:center}
+#app .switch-pair .switch-end{font-size:14px;font-weight:500;line-height:1.25;letter-spacing:-.01em;color:var(--ui-secondary);text-align:left}
+#app .switch-pair .switch-end:first-child{text-align:right}
+#app .switch-pair .switch-end:last-child{white-space:nowrap} /* Give Storage mode its full single-line label beside the Output switch. */
+@media(max-width:359px){#app .quick-choices .switch-pair .switch-end{font-size:12px}} /* Preserve the hit area and both destinations on compact phones. */
+#app .switch-pair .switch-end.selected{color:var(--ui-mint);font-weight:650}
+#app .switch-pair .quick-ownership-row{display:grid!important;place-items:center;min-height:44px;min-width:0;border:0!important;padding:0!important}
+#app .switch-pair .quick-ownership-row>span,#app .commanddeck #overviewQuick .quick-item .quick-choices .switch-pair .quick-ownership-row>span{display:none!important}
+#app .switch-pair button.quick-power-switch{min-width:52px;min-height:44px;justify-self:center}
+@media(max-width:440px){
+ #app .switch-pair .switch-end{font-size:13px}
+ #app .quick-choices .switch-pair .switch-end{overflow-wrap:normal} /* Keep destination words intact. */
+ #app :is(.commanddeck #overviewQuick,.controls-workspace) .quick-item:has(.switch-pair)>.quick-feedback{max-width:38vw;text-align:right}
+}
+/* Place the two source rows beside the equipment name, the same way as the other controls. */
+html:root #app :is(.commanddeck #overviewQuick,.controls-workspace .source-choice) .quick-item.transfer-selection{grid-template:1fr 1fr/minmax(0,1fr) var(--switch-pair)!important;gap:2px 8px!important;align-content:center;min-width:0;height:auto!important;padding-block:8px!important}
+html:root #app :is(.commanddeck #overviewQuick,.controls-workspace .source-choice) .quick-item.transfer-selection>h3{grid-area:1/1!important;min-height:0;align-self:end!important;margin:0;font-size:14px!important;line-height:1.2!important}
+html:root #app :is(.commanddeck #overviewQuick,.controls-workspace .source-choice) .quick-item.transfer-selection>.quick-feedback{grid-area:2/1!important;min-height:0;align-self:start!important;justify-self:start;text-align:left!important;white-space:normal;max-width:100%;margin:0!important;color:var(--ui-secondary);font-size:12px!important;line-height:1.3}
+html:root #app :is(.commanddeck #overviewQuick,.controls-workspace .source-choice) .quick-item.transfer-selection>.quick-choices{grid-area:1/2/3/3!important;display:block!important;align-self:center!important;width:100%!important;min-width:0;padding:0}
+/* A fault needs the full width for its own explanation and reset action. */
+html:root #app :is(.commanddeck #overviewQuick,.controls-workspace .source-choice) .quick-item.transfer-selection:has(.transfer-recovery:not([hidden])){grid-template:auto auto auto/minmax(0,1fr)!important}
+html:root #app :is(.commanddeck #overviewQuick,.controls-workspace .source-choice) .quick-item.transfer-selection:has(.transfer-recovery:not([hidden]))>.quick-choices{grid-area:3/1/4/-1!important}
+/* Keep Auto beside the two source switches and show recovery only when needed. */
+#app .transfer-recovery[hidden]{display:none!important} /* A healthy switch has no extra row. */
+#app .settings-fields :is(.field,.row,[data-cell-guidance])[hidden],#app form[data-battery-inline] [hidden]{display:none!important} /* Removing inactive settings must also remove their grid cells. */
+#app .transfer-recovery{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--ui-secondary);font-size:13px} /* Keep the reason readable on narrow screens. */
+#app .transfer-recovery button{margin-inline-start:auto;min-height:44px;padding:0 16px;border:1px solid var(--ui-separator);background:var(--ui-inset);border-radius:24px;color:inherit;font:inherit;font-weight:600} /* Match the rounded source controls and retain a full tap target. */
+#app .transfer-recovery button:disabled{opacity:.62} /* A blocked reset stays visible beside its reason. */
+html:root #app :is(.transfer-actions,.inverter-switches){display:grid!important;grid-template-columns:var(--output) var(--toggle)!important;gap:4px var(--switch-gap)!important;align-items:end;justify-content:end;min-width:0;width:100%} /* Stack Inverter under Line Power on the Output rail. */
+#app .device-page :is(.transfer-actions,.inverter-switches){max-width:var(--equipment-rail)} /* Reserve the same rail used by saved settings. */
+#app .device-page :is(.transfer-actions,.inverter-switches)>.quick-ownership-row{width:100%;grid-column:auto;padding:0;justify-items:center} /* The parent already supplies both switch tracks. */
+html:root #app :is(.transfer-actions,.inverter-switches)>.quick-ownership-row{display:grid!important;grid-template:auto 44px / minmax(0,1fr)!important;grid-area:auto!important;place-items:center!important;gap:0!important;min-width:0} /* Keep labels attached to each touch target. */
+html:root #app :is(.transfer-actions,.inverter-switches)>.quick-ownership-row>span{display:block!important;grid-area:auto!important;justify-self:center!important;text-align:center!important;width:100%;color:var(--ui-secondary);font-size:13px;font-weight:550;line-height:1.3;white-space:nowrap} /* Keep labels readable in either appearance. */
+html:root #app :is(.transfer-actions,.inverter-switches)>.quick-ownership-row>.quick-power-switch{justify-self:center!important;grid-area:auto!important} /* Keep every target aligned with its caption. */
+html:root #app .transfer-actions [data-transfer-source][aria-checked="true"]:disabled{opacity:1!important} /* Show confirmed AC in Auto. */
+#app .transfer-cancel[hidden]{display:none!important} /* Hide momentary actions when stable. */
+#app .transfer-cancel{display:block;margin-inline:auto;min-height:44px;background:transparent;border:0;color:var(--ui-mint);font-size:14px;font-weight:600} /* Stop a pending transfer without guessing which source picked up. */
+/* No source available is an input condition, independent of commanded output and transfer faults. */
+html:root{--ac-absent:#ff6978}
+html:root[data-theme=light]{--ac-absent:#c02337}
+html:root #app #busboard .ac-flow-extension [data-no-ac="true"]:is(.ac-flow-switch,.map-device) :is(.junction-mark,.object){--device-color:var(--ac-absent);--signal:var(--ac-absent);border-color:var(--ac-absent);color:var(--ac-absent);background:color-mix(in srgb,var(--ac-absent) 12%,transparent);box-shadow:inset 0 0 0 1px var(--ac-absent),0 0 12px color-mix(in srgb,var(--ac-absent) 24%,transparent)}
+/* Inherit the same symbol visibility as every other equipment row on this screen. */
+html:root #app :is(.controls-workspace .source-choice,.commanddeck #overviewQuick) .quick-item.transfer-selection.no-ac .accessory-symbol[data-symbol=transfer]{display:inline-grid!important;place-items:center} /* Keep the red warning when neither source is available. */
+html:root #app .quick-item.no-ac .accessory-symbol[data-symbol=transfer],html:root #app .quick-item.no-ac .accessory-symbol[data-symbol=transfer] svg{color:var(--ac-absent)!important}
+#app .quick-item.no-ac .accessory-symbol[data-symbol=transfer] svg{stroke:currentColor}
+@media(min-width:1080px){
+ #app .commanddeck #overviewQuick .quick-equipment{padding-inline:8px} /* Keep both mode names on one line. */
+}
+/* The two mode names already describe the switch. Keep its heading available to assistive navigation. */
+#app .commanddeck #overviewQuick .quick-storage:has(>.quick-feedback:empty)>h3{position:absolute;width:1px;height:1px;min-height:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#app .commanddeck #overviewQuick .quick-storage:has(>.quick-feedback:empty)>.quick-choices{grid-area:1/1/2/-1!important}
+#app .commanddeck #overviewQuick .quick-storage:has(>.quick-feedback:empty){grid-template-rows:auto!important;min-height:52px;align-content:center}
+#app .controls-workspace .command-lists .mode-summary .quick-storage>.quick-choices{grid-area:2/1/3/-1!important} /* Keep the switch under its Mode heading. */
+#app .controls-workspace .command-lists .source-choice .quick-item.transfer-selection>.quick-feedback{padding-left:0!important} /* The heading already begins at the bank edge. */
+#app .controls-workspace .command-lists .transfer-selection .accessory-symbol{display:none!important} /* Align the source heading with Mode and the battery rows. */
+#app .commanddeck #overviewQuick .quick-equipment>.quick-item.quick-storage:has(>.quick-feedback:empty){min-height:52px;flex:none}
+@media(min-width:1080px){
+ #app .commanddeck #overviewQuick .switch-pair .switch-end{font-size:13px}
+ #app .commanddeck #overviewQuick .quick-item:not(:has(.switch-pair)) .accessory-symbol{display:none!important} /* Reserve the left column for the device name and its live state. */
+}
+/* Use the same desktop edges as the Overview schematic. */
+@media(min-width:1000px){
+#app .controls-workspace .control-banks{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:var(--ui-group-gap);min-width:0} /* Share outer edges with Overview and History. */
+#app .control-banks .control-section{min-width:0;margin:0} /* Never narrow an input bank to its contents. */
+ #app .control-banks[data-view=terminals]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .controls-workspace .control-banks[data-view=terminals] .input-list{grid-template-columns:minmax(0,1fr)}
+ #app .controls-workspace .control-banks[data-view=terminals] .input-card{border-right:0}
+} /* Keep paired terminal banks, with all eight manual rows in one column. */
+@media(min-width:720px){
+ #app .relay-bank .channel-card-head{display:grid;grid-template-columns:minmax(12rem,1fr) minmax(0,1fr);align-items:center;gap:var(--ui-inset-x)}
+ #app .relay-bank .channel-card-head>.charger-charge-row{justify-content:flex-start;margin:0}
+}
+
+/* Keep the two optional environment readings in the page heading, outside the flow. */
+#app .view .page-heading{position:relative;min-inline-size:0} /* The accessory shares the heading without changing its height. */
+#app .page-heading h1{overflow-wrap:anywhere} /* Long saved equipment names can wrap. */
+#app .page-heading .environment-heading{position:absolute;z-index:1;inset-inline-end:calc(var(--scene-width,min(50%,184px)) + 8px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;max-width:100%} /* Keep the sun and its rays visible. */
+#app .environment-heading button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:0;border-radius:22px;padding:0 12px;color:var(--ui-mint);background:color-mix(in srgb,var(--ui-mint) 9%,transparent);line-height:1.1;font-family:inherit;font-size:.89rem;font-weight:600;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums} /* Plain, shared shortcuts. */
+#app .environment-heading button:hover{background:color-mix(in srgb,var(--ui-mint) 16%,transparent)} /* Avoid size changes on hover. */
+#app :is(.thermostat-symbol,.thermostat-flame,.furnace-symbol){display:grid;place-items:center;width:21px;height:23px;flex-shrink:0} /* Align the small symbols optically. */
+#app :is(.thermostat-symbol,.thermostat-flame,.furnace-symbol) svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;fill:none} /* Match Solstice outline weights. */
+#app :is(.thermostat-flame,.thermostat-now.heating .furnace-symbol){color:#ffb145} /* Amber is reserved for fresh heat demand. */
+#app :is(.thermostat-flame,.thermostat-now.heating .furnace-symbol) svg{fill:color-mix(in srgb,currentColor 33%,transparent)} /* Keep the inner flame distinct. */
+html:root[data-theme="light"] #app .page-heading .environment-heading{inset-inline-end:0} /* Light headings do not contain landscape art. */
+html:root[data-theme="light"] #app :is(.thermostat-flame,.thermostat-now.heating .furnace-symbol){color:#a44a00} /* Maintain contrast on light surfaces. */
+#app .thermostat-policy .room-controls{display:grid;align-content:center;min-width:0;gap:14px} /* Keep the reading, adjustment and mode together on every screen. */
+#app .thermostat-policy .room-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:12px 16px;min-width:0} /* Align related times and temperatures side by side. */
+#app .thermostat-policy .room-settings>:is(h3,p,.field:has([name="furnace_do"])){grid-column:1/-1;margin:0} /* One output belongs to the whole furnace. */
+#app .thermostat-policy .room-settings h3{font-size:1.125rem;line-height:1.25;letter-spacing:-.025em;font-weight:650;color:var(--ink)} /* Use the equipment heading rhythm. */
+#app .thermostat-policy .room-settings .field{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:6px;min-width:0} /* Keep baselines consistent for units and timing labels. */
+#app .thermostat-policy .room-settings .field>:is(input,select){width:100%;min-width:0} /* Native lists must fit within the narrowest page. */
+#app .thermostat-policy .thermostat-modes>button{padding-inline:6px;white-space:normal;line-height:1.18} /* Fit the full freeze protection choice without abbreviation. */
+#app .thermostat-policy .thermostat-modes>button:last-child{flex-grow:1.65} /* Give the longer label the space it needs. */
+#app .thermostat-policy .thermostat-modes>button:disabled{opacity:.55;cursor:default} /* Keep unavailable choices visible during commissioning. */
+@media(min-width:900px){#app .device-page .thermostat-policy[data-equipment-panel] .settings-fields{gap:clamp(28px,4vw,68px);align-items:center}#app .device-page .thermostat-policy[data-equipment-panel] .settings-fields>:is(.room-controls,.room-settings).wide{grid-column:auto}} /* Pair the thermostat and furnace settings on desktop. */
+@media(max-width:899px){#app .thermostat-policy .room-settings{padding-top:18px;margin-top:6px;border-top:1px solid var(--ui-separator)}} /* Continue the same page below the primary controls. */
+#app .device-page .thermostat-now{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--ink);font-size:1rem;font-weight:600} /* Demand and humidity stay readable at a glance. */
+#app .thermostat-humidity{margin-inline-start:auto;color:var(--ui-secondary);font-size:.94rem;font-weight:500;font-variant-numeric:tabular-nums} /* Leave the primary reading above. */
+#app .thermostat-policy .thermostat-setpoint{padding-block:10px 16px;border-block:1px solid var(--ui-separator)} /* Group the target with its own controls. */
+#app .device-page .thermostat-setpoint .field{display:flex;align-items:center;justify-content:center;gap:12px} /* A single target field sits above the slider. */
+#app .device-page .thermostat-setpoint .field label{font-size:1.05rem;font-weight:600;color:var(--ink)} /* Match the other headings. */
+#app .thermostat-setpoint .field input{width:7rem;text-align:center;font-size:1.25rem;font-weight:650;font-variant-numeric:tabular-nums} /* Keep the saved value visible. */
+#app .thermostat-target-adjust{display:flex;align-items:center;gap:12px;margin-block-start:12px} /* Share the available width with both steppers. */
+#app .device-page .thermostat-target-adjust input[type=range]{flex:1;min-width:0;max-width:100%;padding:0;height:44px;background:none;border:0;box-shadow:none;accent-color:var(--ui-mint);appearance:auto;cursor:pointer} /* Use native touch and keyboard tracking. */
+#app .thermostat-target-adjust button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ui-mint) 12%,transparent);color:var(--ui-mint);font-size:1.5rem;font-weight:500;cursor:pointer} /* Larger tap area for half-degree adjustments. */
+#app .thermostat-target-adjust button:disabled{opacity:.45} /* No pretend value for an unset target. */
+#app .device-page .room-history{margin:0;min-width:0;align-self:start} /* Use the standard chart surface. */
+#app .device-page .room-history canvas[hidden]{display:none} /* Empty data needs a message, not empty graph axes. */
+#app .environment-heading .environment-brief{display:none} /* Keep the full reading on desktop. */
+@media(max-width:940px){
+  #app .page-heading .environment-heading{inset-inline-end:0;inline-size:52px;flex-direction:column-reverse;gap:0} /* Leave the sun to the left of a narrow, consistent touch column. */
+  #app .page-heading>h1{max-width:calc(100% - 60px)!important} /* Reserve only the instrument and its inset. */
+  #app .page-heading .environment-heading button{display:grid;grid-template-columns:auto;grid-auto-flow:column;place-content:center;place-items:center;gap:0 2px;inline-size:52px;block-size:44px;min-width:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:.75rem;line-height:1.2} /* Use a large clear hit target around the existing symbols. */
+  #app .environment-heading .environment-caption{display:none} /* The thermostat already has an accessible name. */
+  #app .environment-heading .environment-brief{display:block;grid-row:2;grid-column:1/-1} /* A live reading sits below the thermometer or fan. */
+  #app .environment-heading .thermostat-flame{grid-area:1/2} /* Keep a confirmed heat call beside the thermometer. */
+  #app .view .page-heading:has(.environment-fan){min-height:88px} /* Give each instrument its own 44 px target. */
+}
+@media(max-width:560px){#app .thermostat-humidity{font-size:.84rem}#app .device-page .equipment-summary .device-reading strong{font-size:clamp(1.6rem,8vw,2rem)}} /* Keep the value and Back accessible on small screens. */
+/* Shared device-policy sheets follow the main form rhythm on both screen sizes. */
+#modal .equipment-settings-form{display:grid;gap:16px;min-width:0;margin-block:10px}
+#modal .equipment-settings-form .settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+#modal .equipment-settings-form :is(.wide,.settings-save,h4,.device-group){grid-column:1/-1;min-width:0}
+#modal .equipment-settings-form :is(.field,.actions,label,input,select){min-width:0;max-width:100%}
+#modal .equipment-settings-form .actions{display:flex;flex-wrap:wrap;gap:8px}
+#modal .equipment-settings-form .settings-save{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#modal .equipment-settings-form .settings-save p{margin:0;flex:1 1 160px}
+#modal .device-charge-profile .field input{width:100%}
+#app .equipment-settings-links{display:grid;gap:8px}
+@media(max-width:575px){#modal .equipment-settings-form .settings-fields{grid-template-columns:minmax(0,1fr)}#modal .equipment-settings-form .settings-save button{width:100%}}
+
+/* Equipment uses the same mint symbols, type and inset separators as the Settings navigation. */
+#app .equipment-directory{padding:2px 0 18px;min-width:0;text-align:left}
+#app .equipment-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+#app .equipment-heading h3{margin:0;font-size:clamp(22px,2.2vw,28px);font-weight:700;letter-spacing:-.036em}
+#app .equipment-add{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:none;border-radius:14px;background:transparent;color:#8effdb;font-weight:600;font-size:15px;box-shadow:none}
+#app .equipment-add span{font-size:24px;font-weight:400;line-height:1}
+#app .equipment-add .equipment-add-symbol{display:inline-grid;place-items:center;width:20px;height:20px;font-size:inherit}
+#app .equipment-add .equipment-add-symbol svg{width:18px;height:18px}
+#app .equipment-set{margin:16px 0 0}
+#app .equipment-set h4{font-size:14px;line-height:1.35;font-weight:600;color:var(--ui-secondary);margin:0 0 7px 13px;letter-spacing:-.012em;text-transform:none}
+#app .equipment-rows{overflow:hidden;border-radius:20px;background:var(--glass);border:1px solid var(--ui-separator);box-shadow:inset 0 1px 0 #ffffff15}
+#app .equipment-entry{appearance:none;background:transparent;box-shadow:none;border:0;border-radius:0;margin:0;position:relative;display:grid;align-items:center;text-align:left;grid-template-columns:40px minmax(0,1fr) auto 12px;gap:13px;padding:12px 18px;width:100%;min-height:66px;cursor:pointer;color:inherit}
+#app .equipment-entry+.equipment-entry:before{content:"";position:absolute;left:70px;top:0;right:0;height:1px;background:var(--ui-separator)}
+#app .equipment-entry .settings-symbol{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:color-mix(in srgb,#8effdb 10%,transparent);border:1px solid color-mix(in srgb,#8effdb 24%,transparent);color:#8effdb}
+#app .equipment-entry .settings-symbol .icon-glyph{stroke:#8effdb;filter:none}
+#app .equipment-entry svg{width:23px;height:23px}
+#app .equipment-caption{min-width:0;display:grid;gap:3px}
+#app .equipment-caption strong{font-size:17px;letter-spacing:-.024em;font-weight:600;line-height:1.24;overflow-wrap:anywhere;white-space:normal}
+#app .equipment-caption small,#app .equipment-route{font-size:14px;line-height:1.3;color:var(--ui-secondary);font-weight:400;letter-spacing:-.01em}
+#app .equipment-chevron{font-size:23px;color:var(--ui-secondary);font-weight:400;justify-self:end}
+#app .equipment-entry:is(:hover,:focus-visible),#app .equipment-add:hover{background:color-mix(in srgb,var(--ui-mint) 8%,transparent)}
+#app .equipment-entry:focus-visible{outline:2px solid var(--ui-mint);outline-offset:-3px}
+#app .equipment-entry.is-disabled .settings-symbol{filter:grayscale(1)}
+#app .equipment-empty{padding:8px 4px;color:var(--ui-secondary)}
+@media(min-width:901px){#app .settings-layout .settings-content #allSettings{display:none!important}}
+@media(max-width:600px){#app .equipment-entry{gap:10px;padding:11px 12px;grid-template-columns:36px minmax(0,1fr) auto 9px}#app .equipment-entry .settings-symbol{width:36px;height:36px}#app .equipment-entry+.equipment-entry:before{left:58px}#app .equipment-caption strong{font-size:16px}#app .equipment-caption small,#app .equipment-route{font-size:12px}#app .equipment-route{max-width:85px;white-space:normal;text-align:right}}
+@media(max-width:390px){#app .equipment-entry:not(.is-disabled) .equipment-route{display:none}#app .equipment-entry:not(.is-disabled){grid-template-columns:36px minmax(0,1fr) 9px}}
+#app .device-page .line-choices>button{padding-inline:2px;white-space:nowrap;font-variant-numeric:tabular-nums} /* Keep all four connected supply options accessible. */
+#app .device-page .cell-editor{grid-column:1/-1;min-width:0;display:grid;gap:12px} /* Use the full width of the existing settings column. */
+#app .device-page .cell-editor[hidden],#app .cell-editor [hidden]{display:none} /* A preserved Custom table is dormant while a preset is selected. */
+#app .cell-editor :is(h4,p){margin:0} /* Reuse the ordinary heading and guidance rhythm. */
+#app .cell-editor .cell-limits,#app .cell-editor .cell-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 5px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ui-secondary);align-items:start} /* Keep editable units next to their headings. */
+#app .cell-editor .cell-limits label{display:grid;gap:5px;min-width:0} /* Prevent a long number expanding the grid. */
+#app .cell-editor .cell-bands{grid-template-columns:minmax(0,1.65fr) repeat(3,minmax(0,1fr));text-align:center;margin-top:10px} /* Allow room for the inclusive edge selector on a phone. */
+#app .cell-editor .cell-bands>div{min-width:0;display:grid;gap:3px} /* Show the corresponding bank amps under each C-rate. */
+#app .cell-editor .cell-bands small{font-size:11px;line-height:1.3;overflow-wrap:anywhere} /* Preserve long capacity conversions at large zoom. */
+#app .cell-editor .cell-bands>.cell-start{grid-template-columns:minmax(28px,42%) minmax(0,1fr);align-items:center} /* Match all start temperatures. */
+#app .cell-editor :is(input[type=number],select){width:100%;min-width:0;height:44px;box-sizing:border-box;padding:0 2px;appearance:textfield;text-align:center;text-align-last:center;font:inherit;font-size:1rem;font-weight:550;font-variant-numeric:tabular-nums;color:var(--ui-mint);border:0;border-radius:9px;box-shadow:none;background:color-mix(in srgb,var(--ink) 5%,transparent)} /* Use the shared fields without mobile zoom or overflowing spinners. */
+#app .cell-editor :is(input,select):focus{outline:2px solid var(--ui-mint);outline-offset:-2px;background:var(--ui-inset)} /* Same edit focus as the other Battery fields. */
+#app .cell-editor option{color:var(--ink);background:var(--ui-elevated)} /* Both appearances need legible comparison choices. */
+#app .cell-editor input::-webkit-inner-spin-button{appearance:none} /* Preserve room for a full C-rate. */
+#app .cell-editor .cell-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap} /* Keep editing actions adjacent to the affected rows. */
+#app .cell-editor .cell-actions button{border:0;background:none;color:var(--ui-mint);min-height:44px;padding-inline:4px;font-size:14px;font-weight:550} /* Use native action emphasis rather than additional tiles. */
+#app .cell-editor .cell-actions button:disabled{opacity:.45} /* Keep limits legible. */
+#app .commanddeck .energy-now>.reserve-temperature{position:relative;z-index:1;min-width:0;gap:4px 8px;line-height:1.3} /* The heating state shares the existing battery area. */
+#app .commanddeck .energy-now .heat-wait{flex-basis:100%;color:var(--ui-secondary);overflow-wrap:anywhere} /* Wrap an active waiting reason only when needed. */
+
+/* Fit each advisory below the entire row so narrow screens keep a short, readable warning. */
+#app .controls-workspace .relay-bank>.output-command{row-gap:0}
+#app .controls-workspace .relay-bank>.output-command>.relay-warning{grid-column:1/-1;display:block;margin:0 0 3px 40px;color:#f1c885;font-size:12px;font-weight:500;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+:root[data-theme="light"] #app .controls-workspace .relay-bank>.output-command>.relay-warning{color:#794407}
+@media(max-width:540px){#app .controls-workspace .relay-bank>.output-command>.relay-warning,#app .controls-workspace .relay-bank .channel-card-head>.charger-charge-row{margin-left:0}}
+
+/* The same steady mint indicator marks positive status text outside existing switch rows. */
+#app .live-on-dot{display:inline-block;vertical-align:.045em;width:9px;height:9px;margin-inline-end:6px;border-radius:50%;background:var(--ui-mint)}
+@media(forced-colors:active){#app .live-on-dot{background:CanvasText}}

@@ -1,0 +1,232 @@
+/* Shared dashboard headings and navigation use the same geometry on every tab. */
+.page-heading.sectionhead{display:block;margin:clamp(18px,3vw,36px) 2px 20px}
+.page-heading h1{font-family:inherit;font-size:clamp(30px,4vw,46px);text-align:left;color:var(--ink);margin:0;outline-offset:4px}
+.page-heading p{font-size:14px;line-height:1.45;margin:8px 0 0;text-align:left}
+.commanddeck{padding-top:0}.nav button{min-height:44px}
+.nav button:focus-visible,.service-panel summary:focus-visible,.overview-quick summary:focus-visible,.solar-summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+/* Keep command families visually related, with an independent readout and one selected mode. */
+/* A control's name and feedback stay on the left and its commands stay within reach. */
+.controls-workspace{display:flex;flex-direction:column;align-items:stretch;gap:22px;}
+
+.controls-workspace .control-section-heading h2{font-size:17px}
+.controls-workspace .control-section-heading small{color:var(--muted);margin-left:8px}
+.controls-workspace .controls-list{padding:0;overflow:hidden}
+.controls-workspace .controls-list>section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:0;border:0;border-radius:0;border-top:1px solid var(--hair);background:transparent;box-shadow:none}
+.controls-workspace .controls-list>section:first-child{border-top:0}
+.controls-workspace .ac-transfer-control,.controls-workspace .ac-transfer-control>div:has(>.overview-actions){display:contents}
+.controls-workspace .ac-transfer-control>div:has(>.overview-actions)>h3{grid-column:1;grid-row:1;align-self:end}
+.controls-workspace .ac-transfer-control>div:has(>.overview-actions)>.charger-charge-row{grid-column:1;grid-row:2;align-self:start}
+.controls-workspace .ac-transfer-control>div:has(>.overview-actions)>.overview-actions{grid-column:2;grid-row:1/span 2}
+.controls-workspace .channel-card-head{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.controls-workspace .rail-title,.controls-workspace .controls-list h3{margin:0;font-size:15px;line-height:1.2;letter-spacing:-.015em;text-wrap:pretty}
+.controls-workspace .inverter-power-control .kicker{display:none}
+.controls-workspace .charger-charge-row{margin:2px 0 0;line-height:1.2;font-size:12px;gap:5px}
+.controls-workspace .charger-charge-row.stopped .charge-dot{background:var(--muted);box-shadow:none}
+.controls-workspace .charger-charge-row.control-fault .charge-dot{background:var(--bad,#ff657a)}
+.controls-workspace .overview-actions{justify-self:end;width:auto;flex-wrap:nowrap;gap:0;margin:0;padding:1px;border:1px solid var(--hair);border-radius:11px;background:var(--glass)}
+.controls-workspace .overview-actions .overview-action{width:auto;min-width:38px;min-height:44px;margin:0;padding:0 8px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.15;border:0;border-radius:9px;box-shadow:none;background:transparent}
+.controls-workspace .overview-actions .overview-action.selected{background:#a6d9c1;color:#10251b}
+.controls-workspace .control-row [role=alert]{grid-column:1/-1}
+.controls-workspace .input-card .channel-card-head{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+.controls-workspace .controls-list>.input-card{min-height:44px}
+.controls-workspace .relay-label{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
+.controls-workspace .relay-label input{width:100%;min-width:0;max-width:24em;font:inherit;font-weight:600;color:var(--ink);border:0;background:transparent;padding:2px 0;border-radius:0}
+.controls-workspace .relay-label input::placeholder{color:var(--ink);opacity:1}
+.controls-workspace .relay-label input:focus-visible{outline:1px solid var(--icon-bus)}
+.controls-workspace .relay-label button{color:var(--icon-bus);background:transparent;border:0;min-height:44px;font:inherit}
+.controls-workspace .relay-label .kicker,.controls-workspace .input-card .kicker{color:var(--muted);font-size:10px}
+@media(max-width:369px){.controls-workspace .controls-list>section{padding-inline:8px;column-gap:5px}.controls-workspace .overview-actions .overview-action{padding-inline:5px}}
+
+.solar-list.sheet{overflow:hidden}
+.service-panel,.overview-quick{border-top:1px solid var(--hair)}
+.service-panel summary,.overview-quick summary{cursor:pointer;padding:15px 16px;min-height:44px;font-size:15px;font-weight:600;line-height:1.4}
+.service-panel>p,.service-panel>.rows{margin:0 16px 12px}
+.service-panel>.control-row{margin:0;padding:14px 16px;border-top:1px solid var(--hair)}
+.overview-quick{margin-top:16px}.overview-quick summary{padding-inline:0}
+.solar-summary{display:grid;width:100%;grid-template-columns:40px minmax(0,1fr) auto 10px;align-items:center;gap:14px;background:transparent;border:0;border-top:1px solid var(--hair);text-align:left;color:var(--ink);padding:16px;font:inherit;cursor:pointer}
+.solar-device-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));align-items:stretch} /* Put commissioned chargers side by side whenever their readings fit. */
+.solar-device-list .solar-summary,.solar-device-list .solar-summary:first-child{min-width:0;border-top:1px solid var(--ui-separator)} /* Keep each device on the existing Solar surface, including an incomplete last row. */
+.solar-device-list .solar-name{min-width:0;overflow-wrap:anywhere} /* Long configured names wrap without pushing the charge reading offscreen. */
+.solar-summary:first-child{border-top:0}
+.solar-name{display:grid;}.solar-name small,.draft-notice{color:var(--muted)}
+.draft-notice{margin:0 0 10px;font-size:13px}.reading-health #app>a:first-child{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
+/* Keep all installed pages reachable on small phones and put battery reserve above the power map. */
+@media(max-width:720px){
+.nav:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:3px 0 7px;margin-inline:0;overflow:visible}
+.nav button{min-width:0;margin:0;padding:0 1px;font-size:clamp(10px,2.9vw,13px);letter-spacing:-.025em;white-space:nowrap}
+.page-heading.sectionhead{margin:16px 2px}.controls-workspace{grid-template-columns:minmax(0,1fr);gap:21px}
+.commandgrid{grid-template-columns:minmax(0,1fr)}
+
+.commandgrid>.power-flow-stack{grid-row:2}.commandgrid .overview-quick{grid-row:3;margin:0;padding:0 16px}
+.solar-summary{padding:14px;gap:10px}
+}
+/* Shared dashboard materials and interaction states for the six main tabs. */
+:root{--ui-mint:#a6ead0;--ui-selection-fill:#a6ead0;--ui-selected-ink:#10261e;--ui-radius:18px;--ui-inset-x:clamp(14px,2vw,22px)}
+html[data-theme="light"]{--ui-inset:#eef3f1;--ui-separator:#c5d0cb;--ui-secondary:#4e5b56;--ui-mint:#23634b;--ui-selection-fill:#a6ead0;--ui-selected-ink:#10261e}
+.shell .nav button.on,html[data-theme="light"] .shell .nav button.on{background:var(--ui-selection-fill);color:var(--ui-selected-ink);font-weight:700;box-shadow:none}
+.page-heading.sectionhead{margin:clamp(18px,3vw,32px) 0 clamp(16px,2vw,24px)}
+.page-heading h1{font-size:clamp(32px,4vw,46px);font-weight:700;line-height:1.06;letter-spacing:-.045em}
+#app :is(button,a,input,select,summary,[tabindex="0"]):focus-visible,.shell .nav button:focus-visible{outline-offset:-3px}
+#app :is(.sheetgrid>.sheet,.solar-list,.chartbox,.controls-list,.settings-family>div,.overview-reserve){border:1px solid var(--ui-separator);border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:none;backdrop-filter:none}
+#app :is(.metric b,.row b,.solar-summary strong,.cell b,.history-stat b,.overview-reserve output,.daily-axis,.reading){font-variant-numeric:tabular-nums lining-nums}
+#app :is(.sheetgrid>.sheet>h3,.history-graph h3,.settings-panel header h3,.control-section-heading h2){font-size:clamp(17px,1.6vw,21px);line-height:1.2;letter-spacing:-.025em;font-weight:650;color:var(--ink)}
+.sheetgrid .rows{gap:0}.sheetgrid .rows>.row{padding:12px 0;border:0;border-radius:0;border-top:1px solid var(--ui-separator);background:transparent}
+.sheetgrid .rows>.row:first-child{border-top:0}.sheetgrid .row span,.solar-name small,.history-graph header span{color:var(--ui-secondary)}
+#app .solar-summary{padding-inline:var(--ui-inset-x);border-color:var(--ui-separator)}.solar-summary strong{white-space:nowrap}
+#app .settings-search,#app .history-stat{background:var(--ui-inset);border-color:var(--ui-separator);color:var(--ink)}
+#app .settings-category.selected{box-shadow:inset 3px 0 var(--ui-mint);font-weight:650}
+#app .settings-back{color:var(--ui-mint)}.history-ranges button.on,.history-tabs button.on,.controls-workspace .overview-actions .overview-action.selected{background:var(--ui-selection-fill);color:var(--ui-selected-ink)}
+.controls-workspace{margin-inline:0;max-width:64rem}.settings-layout{justify-content:start}
+.controls-workspace .controls-list>section{border-color:var(--ui-separator);min-height:62px;column-gap:16px}
+.controls-workspace .overview-actions{background:var(--ui-inset);border-color:var(--ui-separator)}
+.controls-workspace .overview-action:disabled{color:var(--ui-secondary);text-decoration:none}.controls-workspace .overview-action.selected:disabled{background:var(--ui-inset);color:var(--ui-secondary);box-shadow:inset 0 0 0 1px var(--ui-secondary)}
+.controls-workspace .relay-label .kicker,.controls-workspace .input-card .kicker{font-weight:550;letter-spacing:.04em;color:var(--ui-secondary)}
+.controls-workspace .relay-label input{order:-1}.controls-workspace .input-card .channel-card-head>div:first-child{display:flex;flex-direction:column-reverse}
+.charger-charge-row .charge-dot,.controls-workspace .charger-charge-row .charge-dot{display:inline-block;width:11px;height:11px;flex:0 0 11px;border:2px solid currentColor;border-radius:50%;box-shadow:none}
+.charger-charge-row.charging .charge-dot,.controls-workspace .charger-charge-row.charging .charge-dot{background:var(--ui-mint);border-color:var(--ui-mint)}
+.charger-charge-row.stopped .charge-dot,.controls-workspace .charger-charge-row.stopped .charge-dot{background:transparent;border-color:var(--ui-secondary)}
+.charger-charge-row.unavailable .charge-dot,.controls-workspace .charger-charge-row.unavailable .charge-dot{height:2px;background:var(--ui-secondary);border:0;border-radius:1px}
+.charger-charge-row.control-fault .charge-dot,.controls-workspace .charger-charge-row.control-fault .charge-dot{border-radius:2px;background:var(--amber);border-color:var(--amber);transform:rotate(45deg)}
+.controls-workspace .charger-charge-row{color:var(--ui-secondary);white-space:normal}.controls-workspace .charger-charge-row.charging{color:var(--ink)}
+.manual-jump{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;color:var(--ui-mint);font-weight:600;text-underline-offset:4px}
+.output-command:target{outline:2px solid var(--ui-mint);outline-offset:-3px}.output-command{scroll-margin-top:9rem}
+.daily-loading-plot{display:grid;place-items:center;height:240px;margin:28px 0 18px;color:var(--ui-secondary);font-size:14px;background:repeating-linear-gradient(to top,transparent 0,transparent 51px,var(--hair) 51px,var(--hair) 52px)}
+@media(max-width:540px){.controls-workspace .controls-list>.output-command{grid-template-columns:minmax(0,1fr)}.output-command .channel-card-head{flex-direction:row;align-items:center;justify-content:space-between}.controls-workspace .output-command .overview-actions{justify-self:stretch}.controls-workspace .output-command .overview-action{flex:1;min-height:44px}.controls-workspace .controls-list>.input-card{min-height:48px}.controls-workspace .overview-actions{min-width:0}}
+@media(prefers-reduced-motion:reduce){.view.arrive,.modal.open .modalbox{animation:none}html{scroll-behavior:auto}}
+
+/* Persistent navigation and tab-specific layouts share one type and material scale. */
+.shell .nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;font-weight:600}.tab-symbol{display:block;flex:none}
+.shell .nav{column-gap:4px}.nav button.on .tab-symbol{stroke-width:2.15}
+#app .settings-panel{padding-block:4px}#app .settings-panel>header{margin-block:0 16px}
+#app .settings-save{border-top:1px solid var(--ui-separator);padding:12px 0 0}.settings-save .action.primary{background:var(--ui-selection-fill);border-color:var(--ui-mint);color:var(--ui-selected-ink);border-radius:12px;font-weight:650}
+#app .settings-form:has([data-setting-draft])>#settingsSave{position:sticky;bottom:8px;z-index:4;background:var(--ui-surface);border:1px solid var(--ui-separator);border-radius:14px;padding:8px 12px}
+#app .settings-form:has([data-setting-draft])>#settingsSave::before{content:attr(data-draft-label);color:var(--ui-secondary);margin-right:auto;font-size:13px}
+#app #draftNotice[hidden],#app #settingsNotice:empty{display:none}
+
+
+
+#app .solar-summary{grid-template-columns:34px minmax(0,1fr) auto 10px;min-height:68px}.solar-name{gap:2px}.solar-name strong{font-weight:620}.solar-summary>strong{font-size:18px;letter-spacing:-.025em}
+#app .cell-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:12px}#app .cell-heading h3,.cell-spread{margin:0}
+.cell-spread{font-size:14px;color:var(--ui-secondary);font-variant-numeric:tabular-nums}.battery-panels .cell{height:86px;padding:8px 4px;border-color:var(--ui-separator);border-radius:12px}
+.battery-panels .cell b,.battery-panels .cell span{position:relative}.battery-panels .cell b{font-size:16px}.battery-panels .cell span{font-size:12px;color:var(--ui-secondary)}
+.battery-panels .reserve-gauge{display:block;margin:4px auto 14px;cursor:default;transform:none}.battery-panels .reserve-gauge:hover{filter:none}
+.commanddeck .commandgrid{gap:12px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.commanddeck .power-flow-stack,.commanddeck .reserve-rail{min-width:0;border-radius:var(--ui-radius)}
+.commanddeck .power-flow-stack{overflow:hidden;border:1px solid var(--ui-separator)}
+.commanddeck .overview-quick{padding-inline:var(--ui-inset-x)}
+@media(min-width:721px){.shell .nav{padding-bottom:12px}.shell .nav button{padding-inline:15px}.controls-workspace>.control-section,.settings-content{min-width:0}}
+@media(max-width:720px){
+  .shell{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+  .shell .nav:not([hidden]){position:fixed;inset:auto 0 0;z-index:41;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;padding:5px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));margin:0;border-top:1px solid var(--ui-separator);box-shadow:none}
+  .shell .nav button,.shell .nav button.on,html[data-theme="light"] .shell .nav button.on{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:48px;padding:2px 0;background:transparent;box-shadow:none;border:0;border-radius:9px;font-size:clamp(10px,2.65vw,12px);letter-spacing:0;color:var(--ui-secondary)}
+  .shell .nav button.on,html[data-theme="light"] .shell .nav button.on{font-weight:750}
+  .nav button.on .tab-symbol{background:var(--ui-inset);border-radius:7px;box-shadow:0 0 0 3px var(--ui-inset)}
+  
+  
+  
+  
+  #app .settings-form:has([data-setting-draft])>#settingsSave{bottom:calc(67px + env(safe-area-inset-bottom,0px))}
+  .controls-workspace .output-command{scroll-margin-top:82px}.toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+
+.history-stage-key{display:flex;align-items:center;flex-wrap:wrap;color:var(--ui-secondary);font-size:13px;}.history-stage-key span{display:inline-flex;align-items:center;gap:5px}.history-stage-key i{width:10px;height:10px;border-radius:3px}.history-stage-key .bulk{background:#83f5cf}.history-stage-key .absorption{background:#e3e9e5}.history-stage-key .float{background:#59b67e}
+.daily-chart .daily-column{max-width:82px}
+.daily-scaled{position:relative}.daily-scaled>.daily-axis{grid-area:1/1}.daily-scaled>.daily-chart{grid-area:1/2;position:relative;align-items:flex-start;height:auto;min-height:240px;background:transparent}.daily-grid-lines{grid-area:1/2;position:relative;height:210px;pointer-events:none}.daily-grid-lines i{position:absolute;inset-inline:0;border-top:1px solid var(--ui-separator)}
+.daily-fit-dates{display:none}.daily-compact .daily-fit-dates{display:block;grid-area:2/2;position:relative;height:25px;margin-inline:6px;color:var(--ui-secondary);font-size:.75rem;font-variant-numeric:tabular-nums}.daily-fit-dates span{position:absolute;top:4px;left:clamp(2em,var(--place),calc(100% - 2em));transform:translateX(-50%);white-space:nowrap}
+.daily-compact .daily-scaled>.daily-axis{margin-bottom:0}.daily-compact .daily-scaled>.daily-chart{gap:0;overflow:hidden;height:210px;min-height:0;padding-bottom:0;border-bottom:0}
+.daily-compact .daily-chart>.daily-column{flex:1 1 0;min-width:0;max-width:none;padding-inline:0;border:0;border-radius:0;overflow:visible}
+.daily-compact .daily-column small,.daily-compact .daily-value{display:none}
+.daily-compact .daily-column .bar{width:76%;min-width:min(1px,100%);align-self:center;border-radius:2px 2px 0 0}
+.daily-compact .daily-column.on{background:color-mix(in srgb,var(--ui-mint) 8%,transparent)}
+.daily-compact .daily-column.on .bar{outline:1px solid var(--ink);outline-offset:-1px}
+.daily-compact .daily-column.on::after{content:"";position:absolute;bottom:0;left:50%;width:6px;height:4px;transform:translateX(-50%);background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%);pointer-events:none}
+.daily-device-detail .row{border:0;border-top:1px solid var(--ui-separator);border-radius:0;background:transparent}
+.chartbox .history-display{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.history-display button{min-height:44px}
+dialog.history-expanded{width:100vw;max-width:none;height:100dvh;max-height:none;inset:0;margin:0;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border:0;border-radius:0;background:var(--ui-surface);color:var(--ink);overscroll-behavior:contain}dialog.history-expanded::backdrop{background:var(--bg)}
+
+/* Size the electrical drawing from its equipment so an extra source grows the diagram naturally. */
+.commandgrid>.power-flow-stack{align-self:start}
+#busboard{min-height:0;background:var(--ui-surface);box-shadow:none;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+#busboard>.stage-heading{position:relative;inset:auto;padding:18px var(--ui-inset-x) 8px}
+#busboard h2{font:inherit;font-weight:650;font-size:clamp(20px,2vw,24px);letter-spacing:-.035em;color:var(--ink);margin:0}
+#busboard>.scene{position:relative;inset:auto;display:block}
+#busboard .circuit-heading{margin:0;padding:0;font-size:13px;line-height:1.3;font-weight:650;letter-spacing:0;color:var(--ui-secondary);text-align:left}
+#busboard .dc-flow-extension,#busboard .ac-flow-extension{position:relative;inset:auto;width:auto;height:auto;margin:0 var(--ui-inset-x);padding:14px 0 18px}
+#busboard .dc-flow-extension{gap:16px;grid-template-columns:minmax(0,1fr)}
+#busboard .sourcebank,#busboard .sinkbank,#busboard .junction,#busboard .ac-source-group{position:relative;inset:auto;transform:none;margin:0}
+#busboard .sourcebank{display:flex;flex-direction:row;flex-wrap:wrap;align-items:start;justify-content:center;gap:10px}
+#busboard .charger-row{display:contents}
+#busboard .sinkbank{display:flex;flex-wrap:wrap;align-items:start;justify-content:space-around;gap:10px}
+#busboard .map-device{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 3px;min-width:0;width:clamp(78px,15%,120px);max-width:100%;text-align:center;line-height:1.2;border:0;border-radius:12px;background:var(--ui-surface);color:var(--ink);pointer-events:auto;justify-self:center}
+#busboard .map-device strong,#busboard .junction>span:not(.junction-mark){font-size:clamp(12px,1vw,14px);line-height:1.18;font-weight:600;letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
+#busboard .map-device .object,#busboard .junction-mark{width:46px;height:46px;display:grid;place-items:center;margin:0 auto 1px;border:0;border-radius:12px;background:color-mix(in srgb,var(--device-color,var(--ui-mint)) 12%,var(--ui-surface));box-shadow:none;color:var(--device-color,var(--ui-mint))}
+#busboard .object .icon-glyph,#busboard .junction-mark .icon-glyph{width:30px;height:30px}
+#busboard .flow-reading,#busboard .map-device em,#busboard .junction em,#busboard .flow-empty,#busboard .flow-inlet small{display:block;font-size:12px;line-height:1.25;font-style:normal;font-weight:450;letter-spacing:0;text-transform:none;color:var(--ui-secondary);font-variant-numeric:tabular-nums}
+#busboard .junction{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:max-content;max-width:100%;padding:4px 9px;border:0;border-radius:12px;background:var(--ui-surface);box-shadow:none}
+#busboard .dc-flow-extension>.junction{background:var(--ui-inset);border:1px solid var(--ui-separator);}
+#busboard .dc-flow-extension>.junction .junction-mark{background:none;margin:0}
+#busboard .ac-flow-extension{border-top:1px solid var(--ui-separator)}
+#busboard .ac-flow-extension .circuit-heading{grid-column:1/-1}
+#busboard .ac-source-group{width:100%}
+#busboard .ac-source-nodes{display:flex;flex-direction:column;align-items:center;gap:6px}
+#busboard .ac-flow-extension .map-device{width:100%;max-width:110px}
+#busboard .ac-flow-switch{align-self:center;pointer-events:auto}
+
+
+
+#busboard .system-link{min-height:44px}
+#busboard .energy-canvas{mix-blend-mode:normal}
+#busboard button:focus-visible{outline:2px solid var(--ui-mint);outline-offset:2px}
+@media(max-width:600px){#busboard .dc-flow-extension{gap:12px}#busboard .sourcebank,#busboard .sinkbank{gap:6px}#busboard .sourcebank>.charger-row>.map-device,#busboard .dc-flow-extension>.sinkbank>.map-device{width:calc((100% - 12px)/3)}#busboard .ac-flow-switch{padding:4px}#busboard .ac-flow-extension .map-device,#busboard .junction{min-height:44px}}
+
+/* A saved, unconfirmed inverter inlet has a static stem, visually distinct from measured flow. */
+
+
+
+#busboard .ac-flow-extension:has(.flow-inlet) :is(.ac-source-group,.ac-flow-switch,.sinkbank){grid-row:3}
+@media(max-width:440px){#busboard .ac-flow-extension{row-gap:14px}#busboard .ac-source-nodes{gap:8px}#busboard .ac-flow-extension .map-device{max-width:140px}}
+/* Controls use one choice per segment. The visual track is smaller than the touch target. */
+:is(.controls-workspace,.overview-quick){--control-track:#282c31;--control-selection:#575d64;--control-selected-text:#fff;--control-divider:#474d53;gap:20px}
+html[data-theme="light"] :is(.controls-workspace,.overview-quick){--control-track:#e6e8e9;--control-selection:#fff;--control-selected-text:#18201d;--control-divider:#c3c8c6}
+.controls-workspace>.control-section{margin:0}
+.controls-workspace .control-section-heading{margin:0 3px 7px}
+.controls-workspace .control-section-heading h2{margin:0}
+.controls-workspace .controls-list{border-radius:16px}
+.controls-workspace .controls-list>section{padding:9px 15px;gap:4px 16px}
+.controls-workspace .controls-list .overview-actions{position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;width:clamp(248px,27vw,336px);max-width:100%;min-width:0;gap:0;margin:0;padding:0 2px;border:0;border-radius:0;background:none;box-shadow:none}
+.controls-workspace .controls-list .overview-switch-group{align-items:center;gap:4px}
+.controls-workspace .controls-list .overview-switch-group .quick-ownership-row{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;padding:0 2px}
+.controls-workspace .controls-list .overview-switch-group .quick-ownership-row>span{font-size:11px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.controls-workspace .controls-list .overview-switch-group .quick-power-switch{flex:0 0 52px;min-width:52px;min-height:44px;padding:0}
+.generator-control-set{display:grid;gap:8px;width:100%}
+.generator-control-set .overview-actions{margin-top:0}
+.generator-auto-switch{display:flex;justify-content:flex-start}
+.generator-auto-switch .quick-ownership-row{display:flex;align-items:center;gap:8px;min-height:44px}
+.generator-auto-switch .quick-power-switch{flex:0 0 52px;min-width:52px;min-height:44px;padding:0}
+:is(.controls-workspace,.overview-quick) .overview-actions::before{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:10px;background:var(--control-track)}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action,:is(.controls-workspace,.overview-quick) .overview-actions .overview-action:is(.selected,:disabled,.selected:disabled){position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-width:0;min-height:44px;padding:5px 4px;border:0;border-radius:9px;background:transparent;box-shadow:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;font-weight:500;line-height:1.15;letter-spacing:-.01em;text-transform:none;white-space:normal;cursor:pointer}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action{color:var(--ink)} /* Let each selected state supply its own foreground. */
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action::before{content:"";position:absolute;inset:7px 0;z-index:-1;border-radius:8px}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action+.overview-action::after{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--control-divider)}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action.selected::before{background:var(--control-selection);box-shadow:0 1px 3px #0002}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action:is(.selected,:active:enabled){color:var(--control-selected-text);font-weight:650}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action.selected::after,:is(.controls-workspace,.overview-quick) .overview-actions .overview-action.selected+.overview-action::after{display:none}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action:disabled{cursor:default}.controls-workspace .overview-actions .overview-action:disabled:not(.selected){color:var(--ui-secondary)}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action:disabled::before{box-shadow:none}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action:focus-visible{outline:2px solid var(--ui-mint);outline-offset:0}
+:is(.controls-workspace,.overview-quick) .overview-actions .overview-action:active:enabled::before{background:var(--control-selection);opacity:.8}
+@media(max-width:650px){
+  .controls-workspace .controls-list>section:has(.overview-actions){display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:11px 13px 5px}
+  .controls-workspace .controls-list>section :is(.overview-actions,#overview_battery_mode){grid-column:1;grid-row:auto;width:100%;max-width:none;justify-self:stretch}
+  .controls-workspace .controls-list>section .ac-transfer-control>div:has(>.overview-actions)>.overview-actions{grid-column:1;grid-row:auto}
+  .controls-workspace .ac-transfer-control>div:has(>.overview-actions)>:is(h3,.charger-charge-row){grid-column:1;grid-row:auto}
+  .controls-workspace .controls-list>section :is(.channel-card-head,div:has(>h3):has(>.charger-charge-row):not(:has(>.overview-actions))){display:flex;flex-flow:row wrap;align-items:baseline;justify-content:space-between;column-gap:9px}
+  .controls-workspace .controls-list>section [role=alert]{flex-basis:100%;margin:3px 0}
+}
+
+@media(max-width:650px){
+ .controls-workspace .controls-list .ac-transfer-control>div:has(>.overview-actions){display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 9px}
+ .controls-workspace .controls-list .ac-transfer-control>div:has(>.overview-actions)>h3{grid-column:1;grid-row:1}
+ .controls-workspace .controls-list .ac-transfer-control>div:has(>.overview-actions)>.charger-charge-row{grid-column:2;grid-row:1;align-self:center}
+ .controls-workspace .controls-list .ac-transfer-control>div:has(>.overview-actions)>.overview-actions{grid-column:1/-1;grid-row:2}
+}
