@@ -23,14 +23,14 @@ python -m pip install markdown-it-py==4.0.0 playwright
 python -B Tools/assemble_dashboard.py --check
 python -B Tests/test_dashboard_assembly.py DashboardAssemblyTests.test_packaged_preview
 python -B "Windows App/build_guide.py" "$env:TEMP\Solstice-guide.html"
-& ".\Windows App\Build.ps1" -Revision 15
+& ".\Windows App\Build.ps1" -Revision 18
 ```
 
 The build downloads the pinned Inno Setup and WebView2 SDK packages, checks their hashes and produces the installer, ZIP and file hashes in `Windows App/Releases`. Use a new revision when building again. The installed application requires the Edge WebView2 Runtime.
 
 - Edit [dashboard modules](Firmware/Dashboard/Dashboard%20Source), then run `python -B Tools/assemble_dashboard.py` to regenerate the local preview. Check the result before building Windows.
 - Edit [USER_GUIDE.md](Firmware/Documents/USER_GUIDE.md) to update the manual. The Windows build checks the whole rendered text and its internal links.
-- To verify downloads, run `Get-FileHash -Algorithm SHA256 .\Solstice-Windows-x64-4.3.1.15.zip` and compare the result with the matching line in **SHA256SUMS.txt**.
+- To verify downloads, run `Get-FileHash -Algorithm SHA256 .\Solstice-Windows-x64-4.3.3.18.zip` and compare the result with the matching line in **SHA256SUMS.txt**.
 
 ## Controller source
 
