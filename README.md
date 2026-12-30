@@ -2,13 +2,19 @@
 
 Solstice runs a camper’s electrical controls on an ESP32-S3. It monitors the battery, coordinates charging and switches between Line Power and the inverter. The controller keeps working and recording when you close the Windows app or browser.
 
-[**Download v4.3.1**](https://github.com/zachburt-ui/Solstice/releases/tag/v4.3.1) · [User guide](Firmware/Documents/USER_GUIDE.md) · [Wiring](Firmware/Documents/USER_GUIDE.md#wiring) · [Troubleshooting](Firmware/Documents/USER_GUIDE.md#troubleshooting)
+## [Download for Windows x64 — Installer (.exe)](https://github.com/zachburt-ui/Solstice/releases/download/v4.3.1/Solstice-Setup-4.3.1.15-x64.exe)
+
+Solstice v4.3.1 · Build 15 · 3.3 MiB
+
+Run the installer to add Solstice to your Start menu. This build is unsigned, so Windows may show **Unknown publisher**.
+
+[Windows ZIP](https://github.com/zachburt-ui/Solstice/releases/download/v4.3.1/Solstice-Windows-x64-4.3.1.15.zip) · [Checksums](https://github.com/zachburt-ui/Solstice/releases/download/v4.3.1/SHA256SUMS.txt) · [Release notes](https://github.com/zachburt-ui/Solstice/releases/tag/v4.3.1) · [User guide](Firmware/Documents/USER_GUIDE.md) · [Wiring](Firmware/Documents/USER_GUIDE.md#wiring) · [Troubleshooting](Firmware/Documents/USER_GUIDE.md#troubleshooting)
 
 ![Solstice dashboard showing solar chargers, battery, DC loads, AC supply and quick controls with simulated readings](assets/overview.png)
 
 ## Try it without equipment
 
-Download the **dashboard preview** from [Releases](https://github.com/zachburt-ui/Solstice/releases/tag/v4.3.1). Save the HTML file and open it locally in a browser. It uses simulated devices and measurements. The screenshots on this page use the same preview.
+Download the [dashboard preview](https://github.com/zachburt-ui/Solstice/releases/download/v4.3.1/Solstice-Dashboard-Preview.html). Save the HTML file and open it locally in a browser. It uses simulated devices and measurements. The screenshots on this page use the same preview.
 
 ## Connect a camper
 
