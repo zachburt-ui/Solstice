@@ -116,6 +116,7 @@ function measuredDcBalance(){ // Compare observed branches in one received snaps
     age(m); // Compare these readings only.
   } // End measurement accumulation.
   meters.forEach(function(c){add(liveFlowWatts(c.id),c,true)}); // Match the actual solar nodes, including inactive stages and ProStar filtering.
+  var solarCount=inputs,partial=solarCount<configuredSolarDevices().length; // Count solar before adding any other measured source.
   var inv=state.inverter_load_meter,dc=state.dc_load_meter; // Use only the measured DC input of the inverter, never the downstream AC meter.
   if(inv&&inv.enabled&&inv.fresh&&configuredShunt('Inverter AC loads')){add(inv.load_power_w,inv,false);inverterOnly=outputs===1} // Resolve the circuit by role, not by an old device ID.
   if(dc&&dc.fresh&&configuredDcLoad())add(dc.load_power_w,dc,false); // A logical relay alone contributes no watts.
@@ -128,13 +129,18 @@ function measuredDcBalance(){ // Compare observed branches in one received snaps
     var m=(state.pzem_dc||[]).find(function(m){return m.id===d.id}); // Match the saved meter identity.
     if(d.role==='Additional DC circuit'&&m&&m.fresh)add(m.power_w,m,false); // A missing response cannot represent an idle load.
   }); // Do not add a heater estimate or a charger inferred from the battery to either side.
-  if(!inputs||!outputs)return null; // Without both sides there is no measured comparison.
+  if((!inputs&&!partial)||!outputs)return null; // Retain battery and load readings through a complete solar outage.
   var battery=b.fresh&&!b.voltage_only&&historyFinite(b.power_w)?Math.sign(b.power_w)*Math.round(Math.abs(b.power_w)*10):null; // The selected bank is an independent signed observation.
   if(battery!==null)age(state.battery&&state.battery.bank); // A stale bank contributes no timing comparison.
   var net=sources-loads,gap=battery===null?null:battery-net,span=ages.length>1?Math.max(...ages)-Math.min(...ages):null; // Keep sign on the net, including discharging.
   var flow=state.ac_flow||{},charging=(flow.ac_charger_enabled===true&&flow.ac_charger_source_permitted===true)||(flow.renogy_enabled===true&&flow.vehicle_power_available===true); // An enabled charger without a DC reading cannot be counted as measured supply.
-  return {sources:sources,loads:loads,net:net,battery:battery,gap:gap,span:span,sourceName:onlySolar?(inputs<configuredSolarDevices().length?'Partial solar':'Solar'):'DC input',loadName:inverterOnly&&outputs===1?'Inverter':'DC loads',charging:charging}; // Use the actual contributing devices in the captions.
+  return {sources:inputs?sources:null,loads:loads,net:partial?null:net,battery:battery,gap:partial?null:gap,span:span,partial:partial,sourceName:onlySolar?(partial?'Partial solar':'Solar'):'DC input',loadName:inverterOnly&&outputs===1?'Inverter':'DC loads',charging:charging}; // Unknown production cannot support a residual or net estimate.
 } // End snapshot comparison.
+function missingSolarNote(){ // Explain the partial reading without interrupting independent controls.
+  var missing=installedSolarControllers().filter(function(c){return !c.fresh||!historyFinite(c.charge_power_w)}); // Resolve each device by its saved identity.
+  if(missing.length===1)return (missing[0].name||missing[0].id)+(missing[0].fresh?' power unavailable':' offline'); // Distinguish an absent meter value from a lost connection.
+  return missing.length?missing.length+' solar chargers unavailable':'Some solar readings unavailable'; // Keep long equipment lists on the Solar page.
+} // End solar coverage message.
 function heaterDrawReading(){ // Older controllers only sent a configured value and must not supply live watts.
   var pack=state&&state.battery&&state.battery.jbd||{}; // The heater belongs to the house pack, not an optional bank shunt.
   if(stateLoadError||!pack.fresh||pack.heater_estimate_method!=='draw_change'||pack.heater_estimate_active!==true)return null; // Hide uncertain, inactive and stale observations.
@@ -144,23 +150,24 @@ function dcPowerHeading(){ // Group the actual sources and destinations around t
   var v=measuredDcBalance(),title='<h3 class="circuit-heading">DC power</h3>'; // Keep the diagram available when measurements are missing.
   if(!v||v.battery===null)return title; // A missing bank reading cannot be balanced as idle.
   var pack=state.battery&&state.battery.jbd||{},heat=heaterDrawReading(),active=pack.fresh&&(pack.heater_estimate_active===true||pack.heater_timed_accepted===true||lineLive().heat_accepted===true); // An accepted pulse is distinct from estimated watts.
-  var incoming=[],outgoing=[],delta=-v.gap,partial=v.sourceName==='Partial solar'; // Positive residual is demand, negative residual is missing input or a measurement difference.
+  var incoming=[],outgoing=[],delta=v.partial?null:-v.gap,partial=v.partial; // Calculate residuals only with complete coverage.
   function item(group,label,t,estimated){ // Every term is either reported or explicitly approximate.
     var amount=number(Math.abs(t)/10,t%10?1:0,' W'); // Use the precision of the shared diagram.
     group.push('<div><dt>'+escapeHtml(label)+'</dt><dd>'+(estimated?'\u2248':'')+escapeHtml(amount)+'</dd></div>'); // Keep values aligned, including a measured zero.
   } // End reading pair.
   if(v.battery<0)item(incoming,'Battery',-v.battery,false); // A discharging battery supplies power.
   if(v.battery>0)item(outgoing,'Battery',v.battery,false); // A charging battery stores power.
-  item(incoming,v.sourceName,v.sources,false); // Report direct solar once.
+  if(v.sources!==null)item(incoming,v.sourceName,v.sources,false); // Report actual sources only.
+  else incoming.push('<div><dt>Solar</dt><dd aria-label="Unavailable">\u2014</dd></div>'); // An outage cannot become zero production.
   item(outgoing,v.loadName,v.loads,false); // Never count downstream AC again.
-  if(heat!==null){item(outgoing,'Heater',heat,true);delta-=heat} // Split the estimated heater only once from the remaining draw.
+  if(heat!==null){item(outgoing,'Heater',heat,true);if(!partial)delta-=heat} // Keep an available heater estimate independent of solar coverage.
   var unsplit=active&&heat===null; // A pending heater must never turn into an unmetered load.
   if(unsplit){ // Keep both positions stable until comparable reports arrive.
     outgoing.push('<div><dt>Heater</dt><dd>'+(pack.heater_estimate_pending?'Estimating\u2026':'Unavailable')+'</dd></div>'); // A missing reference cannot produce a separate estimate.
     outgoing.push('<div><dt>Unmetered loads</dt><dd aria-label="Unavailable">\u2014</dd></div>'); // Never publish the combined draw as panel power.
   }else if(!partial&&!v.charging&&delta>0)item(outgoing,'Unmetered loads',delta,true); // Remove the heater before showing the remaining draw.
   if(v.charging&&!partial&&delta<0)item(incoming,'Charger',-delta,true); // Unmetered charger power remains a net estimate.
-  var note=partial?'Some solar readings unavailable':v.charging&&delta>=0?'Charger output unknown':!v.charging&&delta<0?'Readings differ by '+number(-delta/10,delta%10?1:0,' W'):''; // Only unexplained differences require an extra line.
+  var note=partial?missingSolarNote():v.charging&&delta>=0?'Charger output unknown':!v.charging&&delta<0?'Readings differ by '+number(-delta/10,delta%10?1:0,' W'):''; // Show the missing device without blaming the operating chargers.
   if(!note&&v.span>=3000)note='Updating readings'; // Keep device timing details in diagnostics.
   function column(name,rows){return '<section><h3>'+name+'</h3><dl>'+rows.join('')+'</dl></section>'} // Match the existing heading and value rhythm.
   return '<header class="dc-balance">'+column('Power in',incoming)+column('Power used',outgoing)+(note?'<p>'+escapeHtml(note)+'</p>':'')+'</header>'; // The summary stays separate from the animated circuits.

@@ -1852,9 +1852,16 @@ void serviceAtsController() {
   static uint32_t lastServiceMs = 0;
   static bool outputStateInitialized = false;
   static bool priorOutputValid = false;
-  if (static_cast<uint32_t>(millis() - lastServiceMs) < 100UL) return;
-  lastServiceMs = millis();
-  const uint32_t now = millis();
+  static uint32_t lastUrgentReplyMs=0; // One new combined-current observation can advance the next scheduled check once.
+  const uint32_t now=millis(); // Use the same clock for the scheduled pass and early meter check.
+  if (now-lastServiceMs<100UL) { // Keep normal transfer supervision at its established cadence.
+    const uint8_t channel=controllerConfig.acChargerOutputChannel; // Follow the assigned AC charger rather than a fixed output number.
+    if (!channel || channel>8 || localIoState.outputRequestedHigh[channel-1]!=controllerConfig.acChargerOutputActiveHigh || boardOutputMode(channel)) return; // Only automatic charger outputs can need an immediate drop.
+    const auto *meter=linePowerMeter(); // A second AC meter must not control this charger's budget.
+    if (!meter || !meter->connected || !meter->lastResponseMs || meter->lastResponseMs==linePowerControl.lastSample || meter->lastResponseMs==lastUrgentReplyMs) return; // Do not count one response twice.
+    lastUrgentReplyMs=meter->lastResponseMs; // Consume the wakeup even when the normal decision rejects a reading.
+  } // Use the ordinary source, meter, trip and feedback logic for the new reading.
+  lastServiceMs=now; // The full control pass below replaces the pending scheduled pass.
   if (controllerConfig.transfer.dual()) { serviceContactorTransfer(now); return; } // The legacy observer is never a second transfer owner.
   if (controllerConfig.transfer.design==TransferDesign::LEGACY) serviceLineCurrent(now,acChargerSourcePermitted(),transferChargerReleased(false)); // An assisted switch can shed charging but cannot drive a separate contactor.
   if (controllerConfig.transfer.design != TransferDesign::LEGACY) return; // Unknown hardware remains inactive.

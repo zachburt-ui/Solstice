@@ -14,7 +14,7 @@
 #include <new> // Handle allocation failure before changing live policy state.
 
 static AcTransferPosition observedAtsSupply(); // Read the actual transfer position and output before counting AC demand.
-static bool freshSolarTotal(float &watts); // Use the existing complete set of charging measurements.
+static bool freshSolarTotal(float &watts); // Separate the reporting subtotal from complete fleet coverage.
 static constexpr uint32_t SURPLUS_HEATING_DWELL_MS = 120000UL;
 static uint32_t surplusHeatingChangedMs = 0;
 static uint32_t solarAutomationLastServiceMs = 0;
@@ -206,7 +206,7 @@ static bool chargeWarming=false; // Distinguish cold cells from an actual opport
 static uint32_t chargeBudgetSampleMs=0,chargeStageChangedMs=0; // Pace source additions by measurement time, not by HTTP requests.
 static uint8_t chargeOutputs=0; // Granted switch-only outputs, rebuilt from the enabled device registry.
 static float reservedChargeA=0,solarOutputA=0; // Sum switched output and positive measured solar independently of net bank current.
-static bool solarOutputKnown=false; // A missing branch cannot give another source spare capacity.
+static bool solarOutputKnown=false; // Only a full set of measurements can supply the fleet total.
 static float chargeRetryCapA=NAN; // After a real trip retry a smaller combination, never every previous source at once.
 
 bool chargePreheatRequested() { // Recheck current data whenever the JBD worker is about to renew the timed request.
@@ -229,7 +229,8 @@ String chargeCurrentLimitJson() {
       ",\"cell_min_c\":" + (isfinite(chargeWindow.coldC)?String(chargeWindow.coldC,1):String("null")) + // Show the limiting cold probe.
       ",\"cell_max_c\":" + (isfinite(chargeWindow.hotC)?String(chargeWindow.hotC,1):String("null")) + // Expose the high-temperature side too.
       ",\"preheat_requested\":" + (chargePreheatRequested()?"true":"false") + // Actual heater feedback stays under the JBD reading.
-      ",\"solar_output\":" + (fresh&&solarOutputKnown?solarOutputJson():String("[]")) + // Never publish a partial set as a complete measurement.
+      ",\"solar_output\":" + (fresh&&controllerConfig.chargeCurrentLimit.adaptive()?solarOutputJson():String("[]")) + // Keep individual contributions when a peer stops reporting.
+      ",\"solar_complete\":" + (fresh&&solarOutputKnown?"true":"false") + // Distinguish partial coverage from a known fleet total.
       ",\"solar_a\":" + (fresh&&solarOutputKnown?String(solarOutputA,2):String("null")) + // Report all solar current apart from switched output.
       ",\"reserved_a\":" + String(max(0.0f,reservedChargeA-solarOutputA),1) + // Switched chargers need their full configured allowance.
       ",\"stops_confirmed\":" + (chargeLimitStopsConfirmed ? "true" : "false") +
@@ -294,7 +295,7 @@ static bool solarModeRequestsCharging(float soc) {
 
 struct ActiveSolarLoad { // Determine support from measured branches, independent of current into or out of the bank.
   float watts=NAN,solarW=NAN; // Unknown is distinct from a measured zero.
-  bool priority=false,covered=false; // Keep normal charging separate from automatic load support.
+  bool priority=false,covered=false,complete=false; // Keep normal charging separate from automatic load support.
   void update(bool ordinaryActive) { // Refresh the inputs before allocating chargers.
     *this=ActiveSolarLoad{}; // Never carry a previous source or meter reading across a change.
     if (!ordinaryActive) return; // Storage, balancing and generator recovery keep their priorities.
@@ -308,8 +309,7 @@ struct ActiveSolarLoad { // Determine support from measured branches, independen
       } // Missing AC data cannot erase measured inverter input.
     } // Only confirmed inverter supply contributes AC watts.
     if (isfinite(dc)||isfinite(inverter)) watts=(isfinite(dc)?dc:0.0f)+(isfinite(inverter)?inverter:0.0f); // Retain each measured branch even when the other meter is absent.
-    float output=0; // A partial sum cannot establish coverage.
-    if (freshSolarTotal(output)) solarW=output; // A charger command is not proof of production.
+    complete=freshSolarTotal(solarW); // A measured subset can cover the load while the fleet total remains unknown.
     covered=watts>0 && isfinite(solarW) && solarW>=watts; // With no measured load, keep the existing battery charge target.
   } // Finish the comparison without changing battery limits.
   bool supplement(bool demand) const { return demand && !covered; } // Request automatic support when solar falls short.
@@ -320,7 +320,8 @@ String solarPolicyJson() { // Publish the independent load and solar measurement
   return String("{\"charge_requested\":") + (solarPolicyChargeRequested ? "true" : "false") +
       ",\"balance_override\":" + (solarBalanceOverride ? "true" : "false") +
       ",\"active_load_w\":" + (isfinite(activeSolarLoad.watts)?String(activeSolarLoad.watts,2):String("null")) + // Exclude internal heating.
-      ",\"active_solar_w\":" + (isfinite(activeSolarLoad.solarW)?String(activeSolarLoad.solarW,2):String("null")) + // Report only complete solar totals.
+      ",\"active_solar_w\":" + (activeSolarLoad.complete?String(activeSolarLoad.solarW,2):String("null")) + // Keep the fleet total unknown while a source is missing.
+      ",\"reporting_solar_w\":" + (isfinite(activeSolarLoad.solarW)?String(activeSolarLoad.solarW,2):String("null")) + // Report the subtotal used to assess the measured load.
       ",\"solar_covers_load\":" + (activeSolarLoad.covered?"true":"false") + // Explain when solar supplies the measured demand.
       ",\"reason\":\"" + solarPolicyReason + "\",\"water_heating_reason\":\"" + waterHeatingReason + "\"}";
 }
@@ -486,15 +487,14 @@ struct ChargeAllocation { // Select eligible chargers first, then grant starts a
       if(!isfinite(chargeRetryCapA))slot.retryA=0; // Leave measured retry restrictions behind when recovery clears.
       const bool current=c->lastSeenMs && now-c->lastSeenMs<=CONTROLLER_STALE_MS; // Reject old output and array readings.
       bool on=false; const bool known=current&&measuredSolarControl(*c,on); // Read cached device evidence only.
-      const bool stopped=known&&!on; // Never treat a quiet panel as a disabled charge output.
-      if(slot.budgeted && chargeStageChangedMs && uint32_t(c->chargePowerW.sampleMs-chargeStageChangedMs)>=0x80000000UL)mayAdd=false; // A pre-start zero cannot authorize the following charger.
-      slot.outputA=current?delivered(*c,bank.volts):NAN; // A quiet enabled panel consumes only the current it reports.
-      if(!isfinite(slot.outputA)){ // Retain the stop request while readings are unavailable.
-        solarOutputKnown=false;slot.accounted=false; // The client must not infer a complete total.
-        if(!stopped){mayAdd=false;limited=true;} // An unknown operating source cannot authorize additional starts.
-      }else{ // Include actual measured current even during an unconfirmed disconnect.
-        slot.accounted=true;committed+=slot.outputA;solarOutputA+=slot.outputA; // Never assume a load will persist or net out the heater.
-      } // End current accounting.
+      slot.outputA=current?delivered(*c,bank.volts):NAN; // Never reuse the last output from a missing controller.
+      slot.accounted=isfinite(slot.outputA); // Re-evaluate each source on every pass, including after reconnection.
+      if(!slot.accounted){ // Loss of one reading withdraws that source's grant only.
+        solarOutputKnown=false;slot.budgeted=false;slot.running=false; // Leave output unknown and preserve independent stop verification.
+        continue; // All other starts still require live bank current, known commitments and stage separation.
+      } // Returning devices participate under the same limits.
+      if(slot.budgeted && chargeStageChangedMs && uint32_t(c->chargePowerW.sampleMs-chargeStageChangedMs)>=0x80000000UL)mayAdd=false; // Wait for a settled measurement only from participating sources.
+      committed+=slot.outputA;solarOutputA+=slot.outputA; // Count measured current even if the control link is unavailable.
       slot.running=known&&on; // Reuse a verified existing source without issuing a new start.
       slot.candidate=demand && device->controlMode>=0 && current && isfinite(slot.outputA) && !c->safetyInhibited && !c->faultBits && (c->controlOnline||c->kind==ChargerKind::SMARTSOLAR30); // Existing hard inhibits are still applied at dispatch.
       const bool delivering=c->chargePowerW.fresh(CONTROLLER_STALE_MS) && c->chargePowerW.value>0; // Recognize real production even after the panel voltage has settled.
@@ -634,18 +634,19 @@ static void commandAllOff(bool urgent) {
   writeSurplusHeating(false, urgent);
 }
 
-static bool freshSolarTotal(float &watts) {
-  watts=0.0f; bool any=false;
-  for (const auto &controller : controllers) {
-    const ModularDeviceRecord *record=findModularDevice(controller.id);
-    if (record ? !record->enabled : !controller.enabled) continue;
-    any=true;
-    // Telemetry freshness, not command availability, establishes measured solar power.
-    if (controller.safetyInhibited || !controller.chargePowerW.fresh(CONTROLLER_STALE_MS) || !isfinite(controller.chargePowerW.value)) return false;
-    watts+=max(0.0f,controller.chargePowerW.value);
-  }
-  return any;
-}
+static bool freshSolarTotal(float &watts) { // Sum reporting branches without guessing at offline generation.
+  watts=NAN; bool complete=true; // No reading differs from a fresh zero.
+  const uint32_t now=millis(); // Compare all controller ages at one instant.
+  for (const auto &controller : controllers) { // Preserve each configured identity and its normal polling schedule.
+    const ModularDeviceRecord *record=findModularDevice(controller.id); // Resolve the current device selection.
+    if (!controller.enabled || (record && !record->enabled)) continue; // Disabled records do not require a reading.
+    if (!controller.lastSeenMs || now-controller.lastSeenMs>CONTROLLER_STALE_MS || controller.safetyInhibited || !controller.chargePowerW.fresh(CONTROLLER_STALE_MS) || !isfinite(controller.chargePowerW.value)) { // Drop unavailable production from load support.
+      complete=false;continue; // A missing charger cannot erase the other measurements.
+    } // Only reporting sources can establish available power.
+    watts=(isfinite(watts)?watts:0.0f)+max(0.0f,controller.chargePowerW.value); // Retain measured zero as a valid result.
+  } // Finish the subtotal even after the first missing controller.
+  return complete && isfinite(watts); // Consumers requiring complete coverage still check it.
+} // End measured solar aggregation.
 
 void beginSolarAutomation() {
   for (SolarControllerCommand &command : solarControllerCommands) { command.known = false; command.on = false; command.attemptedMs = 0; } // Retain prepared identities while requiring fresh command evidence after startup.

@@ -381,6 +381,17 @@ int main(){
   for(int t=74100;t<104100;t+=1000)assert(!line(t,1.25f));
   assert(line(104100,1.25f)); // Spare capacity persisted for 30 s.
   p.observe(s,105100,false,true,false,105100,0,false);assert(!p.allowed(105100)); // An inverter cannot feed the AC charger.
+  s.fullDrawA=14.6f;s.reserveA=0;s.restartMs=5000;p=LinePowerControl{}; // Final design, steady resistive appliance, no inrush.
+  assert(!line(200,0)&&line(400,0.4f)); // One independent off reading establishes exactly 15 A of combined demand.
+  assert(line(600,14.6f,true)&&line(800,15.0f,true)); // The running meter already includes the charger.
+  assert(!line(1000,14.6f+200.0f/120.0f,true)&&!p.tripped); // First high reading drops charging without dropping the camper.
+  for(int t=1200;t<=7200;t+=200)assert(!line(t,200.0f/120.0f)); // The charger must stay off while the appliance draws too much.
+  for(int t=7400;t<11400;t+=200)assert(!line(t,0.15f)); // The first load has switched off.
+  assert(!line(11400,1.0f)); // A second appliance interrupts the countdown before restart.
+  for(int t=11600;t<16600;t+=200)assert(!line(t,0.15f)); // Require a new five seconds of uninterrupted spare capacity.
+  assert(line(16600,0.15f)&&line(16800,13.2f,true)&&line(17000,14.9f,true)); // Tapered charging and another load can coexist.
+  assert(!line(17200,15.001f,true)&&!p.tripped); // Even a small excess sheds on the first sample.
+  p=LinePowerControl{};s.reserveA=1;assert(!line(200,0)&&!line(400,0)); // The current 1 A reserve would block this future rating.
   s.supplyA=16;assert(!s.valid());
 }'''
         with tempfile.TemporaryDirectory() as folder:
@@ -470,9 +481,10 @@ bool jbdOvervoltageHolding(){return false;}
 bool batteryChargeVoltageBlocked(){return false;}
 float jbdPreheatTemperatureC(){return cold;}
 ''' + relay_runtime() + span(solar,'struct CellCurrentWindow {','String chargeCurrentLimitJson()') + span(solar,'struct SolarControllerCommand {','struct PreparedSolarCommands') + span(solar,'static bool freshSolarTotal(float &watts) {','void beginSolarAutomation()') + span(solar,'struct ActiveSolarLoad {','String solarPolicyJson()') + span(solar,'struct ChargeAllocation {','bool solarManualStartAllowed()') + span(solar,'static bool serviceAdaptiveCharging(','void serviceSolarAutomation()') + span(jbd,'const char *automaticHeaterStopReason()','bool jbdTimedHeaterReady(') + r'''
+unsigned disconnectedMask=0; // Keep polling peers while individual controllers stop responding.
 bool tick(bool demand=true,unsigned ms=5001,bool blocked=false){
  batteryState.temperaturesC[0]=35;batteryState.temperaturesC[1]=cold;batteryState.temperaturesC[2]=hot;
- now+=ms;localIoState.relaySampleMs=bank.ampsMs=now;for(auto&s:solar)s.lastSeenMs=s.chargePowerW.sampleMs=now;
+ now+=ms;localIoState.relaySampleMs=bank.ampsMs=now;for(auto&s:solar)if(!(disconnectedMask&(1u<<(&s-solar))))s.lastSeenMs=s.chargePowerW.sampleMs=now;
  return serviceAdaptiveCharging(bank,demand,blocked,true);
 }
 int main(){
@@ -559,7 +571,7 @@ int main(){
  source=true;tick();assert(!chargeOutputs); // No automatic supplements when the solar measurement covers the branches.
  solar[0].chargePowerW.value=10;activeSolarLoad.update(true);tick();assert(adaptiveChargerAllowed(3)); // Respect the configured supply.
  tick();assert(adaptiveChargerAllowed(6)&&adaptiveChargerAllowed(3)); // Both sources may cover a shortfall when the ratings fit.
- solar[0].chargePowerW.value=180;solar[1].chargePowerW.current=false;activeSolarLoad.update(true);assert(!activeSolarLoad.covered&&!isfinite(activeSolarLoad.solarW));
+ solar[0].chargePowerW.value=180;solar[1].chargePowerW.current=false;activeSolarLoad.update(true);assert(activeSolarLoad.covered&&!activeSolarLoad.complete&&activeSolarLoad.solarW>=180); // A reporting panel alone can cover the measured load.
  solar[1].chargePowerW.current=true;inverterLoadMeterState.w=dcLoadMeterState.w=NAN;activeSolarLoad.update(true);
  assert(!isfinite(activeSolarLoad.watts)&&!activeSolarLoad.covered); // Heater-only bank discharge cannot manufacture a camper measurement.
  observed=AcTransferPosition::INVERTER;activeSolarLoad.update(false);assert(!activeSolarLoad.priority&&!activeSolarLoad.covered&&!isfinite(activeSolarLoad.watts)); // Storage clears load priority.
@@ -600,7 +612,26 @@ int main(){
  assert(adaptiveChargerAllowed(3)&&solarControllerCommands[1].budgeted); // When both fit, keep both.
  tick(true,5001,true);assert(!chargeOutputs&&!reservedChargeA); // The voltage guard still stops all chargers.
  solar[1].known=false;solar[1].chargePowerW.current=false;activeSolarLoad.update(true);tick();tick();
- assert(!solarOutputKnown&&!adaptiveChargerAllowed(3)); // A missing signal from an uncertain source cannot start another charger.
+ assert(!solarOutputKnown&&adaptiveChargerAllowed(3)&&!solarControllerCommands[1].budgeted); // An unavailable solar peer no longer prevents a Line Power start.
+ solar[1].chargePowerW.current=true; // Exercise transport loss with the last power value still present.
+ for(unsigned mask=1;mask<=7;++mask){ // Each controller alone, each pair and all three absent.
+  disconnectedMask=0;source=false;localIoState.inputDebouncedHigh[0]=false;bank.amps=-1; // Remove both local supplies.
+  for(auto &s:solar){s.on=true;s.known=true;s.chargePowerW.value=0;s.chargeCurrentA.value=0;s.pvVoltageV.value=0;} // Fresh zero output is valid.
+  tick();activeSolarLoad.update(true);tick(); // Give all solar sources a valid grant before loss.
+  disconnectedMask=mask; // Keep the old samples, including previously enabled sources.
+  for(int i=0;i<3;++i)if(mask&(1u<<i)){solar[i].chargePowerW.value=1300;solar[i].chargeCurrentA.value=90;} // Never reuse a disconnected reading.
+  tick(true,CONTROLLER_STALE_MS+1);activeSolarLoad.update(true); // Only responding devices acquire new samples.
+  assert(!activeSolarLoad.complete&&!activeSolarLoad.covered&&std::isfinite(activeSolarLoad.solarW)==(mask!=7)); // Empty coverage is unknown.
+  source=true;tick();assert(adaptiveChargerAllowed(3)&&!solarOutputKnown&&solarOutputA==0); // A new AC grant works even with the entire solar bus absent.
+  for(int i=0;i<3;++i)assert(solarControllerCommands[i].budgeted==!(mask&(1u<<i))); // Keep healthy solar operating.
+  capacity=false;tick();assert(!adaptiveChargerAllowed(3)); // The actual Line Power meter remains required.
+  localIoState.inputDebouncedHigh[0]=true;tick();assert(adaptiveChargerAllowed(6)); // Vehicle charging remains independent of a Line Power hold.
+  localIoState.inputDebouncedHigh[0]=false;capacity=true;bank.amps=150;tick();assert(!chargeOutputs); // Net current leaves less than the 30 A required for a start.
+  bank.amps=-1;tick();assert(adaptiveChargerAllowed(3)); // Release the load and re-evaluate fresh bank data.
+  for(auto &s:solar){s.chargePowerW.value=0;s.chargeCurrentA.value=0;} // Do not reintroduce a stale sample.
+  disconnectedMask=0;solar[0].chargeCurrentA.value=2;tick();assert(solarOutputKnown&&solarOutputA==2&&adaptiveChargerAllowed(3)); // Rejoin and count real production immediately.
+ }
+ solar[0].chargeCurrentA.value=0; // Return to the original low-output case.
  solar[1].chargePowerW.current=true;solar[1].known=true;solar[0].chargePowerW.value=5.0f;bank.soc=batteryState.jbdSocPct=91;
  activeSolarLoad.update(false);for(int i=0;i<6;i++)tick();
  assert(solarOutputKnown&&adaptiveChargerAllowed(3)&&reservedChargeA<31); // Storage and recovery also use delivered solar.
@@ -842,7 +873,7 @@ struct {struct{bool dual()const{return true;}bool valid()const{return true;}int 
 struct {bool inputDebouncedKnown[8]{},inputDebouncedHigh[8]{},outputRequestedHigh[8]{},outputLatchHigh[8]{},outputPinHigh[8]{};
  unsigned inputStableSamples[8]{};uint32_t relaySampleMs=0;bool outputLatchKnown=false,outputPinsKnown=false;}localIoState;
 namespace PinMap{int inputGpio(int channel){return channel-1;}}
-int raw[8]={8000002,1,1,1,0};
+int raw[8]={1,1,1,1,1,1,1,0};
 int digitalRead(int i){return raw[i];}
 uint64_t clockUs=4294967200ULL;
 uint64_t esp_timer_get_time(){return clockUs;}
@@ -1423,7 +1454,7 @@ int main(){
  original.used=1;original.enabled=1;original.family=4;original.transport=3;
  strcpy(original.id,"ac_charger");strcpy(original.name,"VEVOR AC Charger");
  strcpy(original.type,"AC Charger");strcpy(original.role,"AC battery charging");
- strcpy(original.address,"board");strcpy(original.serial,"8000003");
+ strcpy(original.address,"board");strcpy(original.serial,"0,3,1,1");
  uint8_t bytes[sizeof(original)]{};
  size_t n=encodeModularRecord(original,bytes,sizeof(bytes));
  assert(n>0 && n<sizeof(original) && bytes[0]==3);
@@ -2346,7 +2377,8 @@ int main(){ // Run legacy and dual sequences in a host process.
    observe(50,2);assert(driven==Src::OFF&&!acChargerSourcePermitted()&&!selectSource(token,"reset_transfer").accepted); // Never replay or pick up automatically.
    controllerConfig.transfer.keepOffOnRestart=false; // The next independent Auto fixture starts from its own preference.
  } // End injected failures.
- for(bool enabled:{false,true}){
+ for(int scenario:{0,1,2}){ // Exercise the original disabled and enabled scenarios plus a new appliance step.
+   const bool enabled=scenario!=0; // The third scenario begins with the AC charger running.
    controllerConfig.transfer.keepOffOnRestart=false;controllerConfig.acChargerOutputChannel=8;
    controllerConfig.chargeCurrentLimit.line.fullDrawA=6;linePowerControl=LinePowerControl{};
    localIoState=Feedback{};beginAtsController();observe(50,2);observe(8,6|linePowerContact);
@@ -2358,6 +2390,12 @@ int main(){ // Run legacy and dual sequences in a host process.
    };
    readCurrent(2);assert(acChargerCapacityPermitted());
    localIoState.outputRequestedHigh[7]=localIoState.outputLatchHigh[7]=enabled;chargerStops=0;
+   if(scenario==2){ // Exercise the real automatic output and first high reply between two 100 ms transfer ticks.
+     controllerConfig.chargeCurrentLimit.line.reserveA=0;controllerConfig.chargeCurrentLimit.line.fullDrawA=14.6f; // Match the final design.
+     acMeter.lastResponseMs=++clockMs;acMeter.currentA={14.6f+200.0f/120.0f,true,clockMs};acMeter.voltageV={120,true,clockMs}; // Any outlet can add the same load.
+     serviceAtsController();assert(chargerStops>0&&!localIoState.outputRequestedHigh[7]&&!atsState.fault&&driven==Src::LINE_POWER); // The first control pass requests release and keeps the camper supplied.
+     controllerConfig.chargeCurrentLimit.line.reserveA=1;controllerConfig.chargeCurrentLimit.line.fullDrawA=6; // Restore the original independent overload exercise.
+   } // Both enabled and disabled paths still have to trip on sustained overload.
    readCurrent(18);assert(!atsState.fault&&!acChargerCapacityPermitted());
    if(enabled)assert(chargerStops>0&&!localIoState.outputRequestedHigh[7]);
    observe(18,6|linePowerContact);assert(!atsState.fault);

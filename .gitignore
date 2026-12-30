@@ -70,3 +70,4 @@ Desktop.ini
 *.manifest
 *.bak
 *.log
+!/Firmware/Documents/Engineering/UI_ICON_REFERENCE.md

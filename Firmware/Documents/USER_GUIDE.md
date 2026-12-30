@@ -156,6 +156,12 @@ Select the device under **Settings → Devices**. Edit the connection on its dev
 
 **Settings** retains unsaved edits when moving between dashboard tabs in the same open page. Save in the relevant section to apply changes. Closing or reloading the page discards unsubmitted edits.
 
+### When a device goes offline
+
+For maintenance or setup, leave a disconnected charger in **Settings → Devices**. Solstice keeps its settings and history. When you restore power, check **Solar** for a fresh reading. Other chargers can keep working within their own limits.
+
+**Partial solar** includes only reporting chargers. An offline charger may still produce power. Loss of the Line Power meter pauses AC charging. Loss of a required battery reading pauses automatic charging.
+
 ### Remove a device
 
 Open the device and select **Remove device** at the bottom of the page. Review the name and choose **Remove** or **Keep device**. Removing equipment keeps its recorded History.
@@ -194,7 +200,7 @@ The controller has two green terminal banks. Read the markings on the cover from
 
 ### Connect a digital input
 
-A digital input reports an external condition. Use an isolated sensing contact or a compatible low-voltage signal. **Never connect mains voltage to a DI terminal.** For AC detection use the low-voltage output of an isolated AC sensing device.
+A digital input reports an external condition. Use an isolated contact or a compatible low-voltage signal. **Never connect mains voltage to a DI terminal.** For the AC inputs, use the isolated contacts of the voltage detection relays to switch the low-voltage signals described below.
 
 1. Identify the signal and return at the sensing device. Check its output type against the controller's input diagram. For a positive switched DC signal, connect the signal return to the input **COM** and the switched positive signal to the assigned **DI**.
 2. A voltage-free contact needs a sensing circuit. For a positive switched input, the contact switches the compatible sensing supply's positive lead to the DI. The supply return connects to COM. Check the common used by the other inputs before sharing it.
@@ -224,7 +230,7 @@ Polarity changes the meaning of On and Off. It cannot change which physical cont
 
 ## Board I/O and status
 
-This example shows a dual-contactor installation. Follow the actual panel drawing and equipment markings for your installation. Check **Settings → Wiring** for the assignments on your controller. A row places two terminals with the same number side by side. Each terminal works independently.
+Use this table for the dual-contactor camper installation. Check **Settings → Wiring** for the assignments on your controller. A row places two terminals with the same number side by side. Each terminal works independently.
 
 | Terminal | Digital input | Relay output |
 | --- | --- | --- |
@@ -243,21 +249,23 @@ Use Equipment for daily controls, Terminals to read inputs and outputs, and Rela
 
 ## AC power and feedback
 
-The transfer switch connects either Line Power or the inverter to the camper AC distribution. Each source has a contactor, an incoming AC detector and a separate position contact. The common output has its own detector and AC meter.
+The transfer switch connects the camper to either Line Power or the inverter. A **contactor** is the switch that carries power. A **voltage detection relay** tells Solstice whether AC voltage is present. The inverter can be running while Line Power still supplies the camper.
 
 | Connection | Line Power | Inverter |
 | --- | --- | --- |
-| Incoming AC available | DI2 | DI1 |
+| Voltage detection relay at the source | DI2 | DI1 |
 | Contactor control | RO3 | RO2 |
 | Contactor closed feedback | DI4 | DI5 |
-| AC at the camper | DI3 | DI3 |
+| Voltage detection relay at the camper output | DI3 | DI3 |
 
 ### Connect the signals
 
-- The inverter remote goes to **RO1**. Its AC detector feeds **DI1**. The remote and the inverter contactor perform separate functions.
-- The two contactor control circuits use **RO2** and **RO3**. Keep the mechanical interlock and the opposing normally closed auxiliary interlocks in these circuits.
-- The normally open position contacts feed **DI4** and **DI5**. Take each feedback signal from the matching contactor. The relay command cannot supply position feedback.
-- The common AC output detector feeds **DI3**. The **PZEM-016** monitors the camper AC output. Its current transformer measures the load conductor serving the appliances and charger. Its data cable goes to [RS-485](#rs-485-and-modbus-rtu).
+- **Start the inverter.** Connect the inverter’s remote on/off input to **RO1**. Turning on the inverter leaves the choice of power source to the transfer switch.
+- **Check each source.** Connect the low-voltage signal from the inverter’s voltage detection relay to **DI1** and the signal from the Line Power voltage detection relay to **DI2**. These tell Solstice which sources have AC voltage before the transfer switch.
+- **Connect the selected source.** **RO2** controls the inverter contactor. **RO3** controls the Line Power contactor. Keep the mechanical interlock and the opposing normally closed auxiliary interlocks in these circuits.
+- **Confirm which contactor closed.** Connect the normally open position contact on the Line Power contactor to **DI4** and the one on the inverter contactor to **DI5**.
+- **Check power at the camper.** Connect the low-voltage signal from the voltage detection relay after the transfer switch to **DI3**. It tells Solstice whether AC reaches the camper from either source.
+- **Measure the load.** The **PZEM-016** monitors the camper AC output. Its current transformer measures the load conductor serving the appliances and charger. Its data cable goes to [RS-485](#rs-485-and-modbus-rtu).
 - **RO8** operates the AC charger's solid-state relay through its control input. Confirm the charger's supply comes from the intended protected circuit.
 
 Use the installed panel drawing for conductor routing, neutral switching, bonding, protection and coil voltages. This table identifies the controller connections. See [Transfer switch and AC charger](#transfer-switch-and-ac-charger) for operation.
@@ -373,8 +381,8 @@ Open **Controls → Equipment**. Use **Mode** to choose **Active mode** or **Sto
 
 1. Open **Battery → Battery setup → Storage charging**. Enter **Start charging at (%)** and **Stop charging at (%)**. Set the stop level above the start level and save.
 2. Check which loads need to remain powered. Selecting Storage releases ordinary manual requests for Camper DC Loads and inverter power. It returns a manually selected inverter supply to automatic transfer on a dual-contactor system.
-3. Choose **Storage mode**. Check the DC output, the AC supply and the saved storage band.
-4. Check the individual charger and heater settings. A charger held off individually remains unavailable to automatic charging.
+3. Choose **Storage mode**. Check which outlets and DC loads have power. Verify the two charge percentages you saved.
+4. Check each charger and the heater. A charger you turned off stays off in Storage.
 
 At or below the lower level, Solstice requests charging. At or above the upper level, it stops the normal request. Between the two levels, it keeps the current decision. A balance charge can temporarily request a full charge. Storage charging requires a compatible battery profile and a current charge-level reading.
 
@@ -403,7 +411,7 @@ On a dual-contactor system, choosing **Inverter** requests a start even if inver
 
 1. Select **Line Power** on Overview. Choose the actual connection rating of **15, 20, 30 or 50 A**.
 2. In **Settings → Devices**, select the **AC Power Monitor** that measures the appliances and charger together.
-3. Open your AC charger, such as **VEVOR 80**, under **Settings → Devices → Power**. Enter the charger's maximum AC input current and its DC output current in the corresponding fields. Use the equipment ratings for the selected charger setting.
+3. Open the AC charger under **Settings → Devices → Power**. Enter the maximum AC input current for your unit under **Full AC draw (A)**. For the **VEVOR 65**, enter **65** under **DC output (A)**. Use the ratings of the charger actually connected.
 4. Set the current reserve and restart delay. Save and reopen the charger. Verify the supply limit, current and relay state under **Operation**.
 
 ### Operate the AC charger
@@ -412,7 +420,15 @@ On a dual-contactor system, choosing **Inverter** requests a start even if inver
 - **Manual On** saves a charging request. The charger can start later when the supply, current and battery conditions permit.
 - To keep the charger off, turn **Auto** off and clear **Manual On**.
 
-If the inverter supplies the camper, the AC charger stays off. If the appliance load increases, Solstice can pause charging. **Checking AC current** means the controller is measuring available supply current for the configured restart delay. Check the relay and measured output separately.
+The AC charger stays off when the inverter supplies the camper.
+
+| Charger status | What to do |
+| --- | --- |
+| **Paused for appliances** | The camper is using the available power. Turn off a load or let it finish. |
+| **Checking AC current** | Watch the countdown. It restarts if the full charger draw and reserve no longer fit. |
+| **Checking charger current** | Solstice checks the battery between starts. If the message persists, check the battery readings and charger output setting. |
+
+With a 15 A supply and a 1 A reserve, the charger and appliances can use 14 A together. Check the circuit’s continuous load rating separately. Solstice responds after the meter detects a change. A breaker can still trip.
 
 ## Inverter
 
@@ -445,7 +461,7 @@ Use **Generic** for a wired remote without model-specific monitoring. For a **Re
 | --- | --- |
 | Enabled | The solar controller allows charging. Available light and battery conditions determine output. |
 | Disabled | The charger reports a stop. Check the individual switch and operating mode. |
-| Unconfirmed | A current enable state is unavailable. Check the device connection. |
+| Unconfirmed | Solstice can’t tell whether charging is enabled. Check the connection. |
 | Night or Idle | The controller is communicating and may have no usable solar input. |
 
 ### Set charging voltages
@@ -507,7 +523,7 @@ Open **Controls → Terminals**. Select the input number and check the assigned 
 
 ### Test one relay
 
-**Installed behavior.** Under **Controls → Relays**, RO1 through RO8 each have an **Output** switch and an **Auto** switch. [Manual control](Engineering/MANUAL_MODE.md#who-decides) is for supervised testing. Use the equipment card for normal operation.
+Under **Controls → Relays**, RO1 through RO8 each have an **Output** switch and an **Auto** switch. [Manual control](Engineering/MANUAL_MODE.md#who-decides) is for supervised testing. Use the equipment card for normal operation.
 
 **Warning.** With Auto off on a relay, that switch directly controls the selected output. The warning on the row summarizes automatic interlocks. It cannot block a manual command. Never request one contactor while the opposing contactor is closed. Keep the AC charger off when the inverter is supplying the camper.
 
@@ -575,7 +591,7 @@ A pack monitor measures one battery. For parallel batteries, a whole-bank shunt 
 2. Under **Charge current**, set the maximum permitted battery current. Enter the output current of each switched charger at its configured power setting. Use the charger's DC output rating here. The AC input rating belongs on the [AC charger page](#transfer-switch-and-ac-charger).
 3. Choose **Cell profile** and save the limits. Reopen the page and verify the values. Adjust an individual charger's stored voltages on its own device page.
 
-Solstice applies the lower of the installation limit and the selected battery profile limit when you edit a charger. The charger retains its base settings. For operation, Solstice checks battery temperature, charge level, measured solar output and how much current another charger would add.
+The lower current limit wins. For example, if you set 100 A and the battery allows 60 A at its current temperature and charge level, Solstice uses 60 A. A 30 A charger can start only if at least 30 A is available. The charger keeps its own settings.
 
 ### Choose a cell profile
 
@@ -614,7 +630,7 @@ Open **Controls → Equipment → Battery heater**.
 | Manual On | Requests heat up to the manual temperature limit. Check the remaining time and heater feedback. |
 | Off | Ends the heat request. An existing pulse can take a few seconds to expire. |
 
-Check the heater feedback and the change in probe temperatures. Return to **Auto** for unattended temperature control.
+Check P2 and P3. With a 10 °C charging minimum and a 12 °C preheat target, charging can begin at 10 °C if the battery can accept the current. Heating can continue until both probes reach 12 °C. Return to **Auto** for unattended operation.
 
 ## History and daily totals
 
@@ -675,7 +691,7 @@ Use **Export recorded telemetry** for detailed readings. Use **Export CSV** in T
 
 ### A reading is missing or stops updating
 
-Check the device name, last reading time and power first. If only one measurement is wrong, verify the circuit or sensor assignment. If several devices on one cable stop together, check the shared connection.
+Check the last reading and device power. If you switched the device off for maintenance, leave it configured. If several devices stop together, check their shared connection.
 
 | Connection | What to check |
 | --- | --- |
@@ -684,7 +700,7 @@ Check the device name, last reading time and power first. If only one measuremen
 | Bluetooth | Match the address and device type. Check the Victron key or battery identification. Disconnect a phone app occupying the device. |
 | USB | Check the adapter, cable and selected serial number. |
 
-After correcting the connection, verify that new readings continue to arrive. A value of zero and an unavailable measurement require different checks.
+After reconnecting, watch the reading time advance. A fresh **0 W** means the meter sees no power. A dash means there is no current reading.
 
 ### Equipment does not start
 
@@ -693,12 +709,12 @@ After correcting the connection, verify that new readings continue to arrive. A 
 | Camper DC is off | Check Active or Storage, the DC Auto setting and battery protection. | The DC output and the equipment on that circuit both respond. |
 | No AC at the outlets | In Camper AC Loads, check the source selection. Look for incoming AC, the selected contactor's feedback and camper AC in that order. | Only the selected contactor reports closed and camper AC is present. |
 | Inverter runs but outlets are off | Check **Camper AC Loads** separately from the inverter remote. Look for a pending transfer or a fault. | The inverter supply is selected and confirmed. |
-| AC charger is off | Check Line Power, Auto or Manual On, the battery temperature and charge target, then the current allowance for the charger. | Check the charger output as well as its relay. |
+| AC charger is off | Open the [AC charger](#transfer-switch-and-ac-charger). Check its status, Line Power and battery temperature. | Confirm that the charger is delivering current. The relay alone only shows the switch position. |
 | Solar charger is idle | Check **Allow charging**, the reported charging stage, battery limits and available solar input. | The charger reports its state. Check current when sunlight and battery demand are available. |
 | Battery heater stays off | Check heater control, P2 and P3, the warmest probe and the selected targets. | Check heater feedback and probe temperatures during a heat request. |
 | Fan or furnace has no temperature | Check the sensor address and **Temperature for**. The fan uses Cabinet and the thermostat uses Inside. | Both locations report the correct temperature. |
 
-If the source indicators disagree or both contactors indicate closed, stop using the transfer controls and have the installation checked. Never use Manual relays to clear a fault. For a latched fault, follow [Equipment fault resets](#equipment-fault-resets).
+If the indicators disagree or both contactors show closed, stop using transfer controls and have the wiring checked. Never use a Manual relay to clear a fault. For a latched fault, follow [Equipment fault resets](#equipment-fault-resets).
 
 ### Settings or records are missing
 
@@ -730,7 +746,7 @@ Use this list after the first installation or when replacing equipment. Have the
 - **Controller.** The app reconnects at the saved address. The controller time and recording interval are correct.
 - **Battery.** The selected monitor covers the intended bank. Voltage, charge level and temperatures agree with the battery monitor. Charging limits match the battery and chargers.
 - **Meters and sensors.** Each reading updates. A known load changes the meter assigned to that circuit. Each temperature appears under the correct location.
-- **Inputs and outputs.** The terminal numbers and polarity match the wiring. The contact positions and AC detectors agree with the equipment.
+- **Inputs and outputs.** The terminal numbers and polarity match the wiring. Solstice shows which contactor is closed and where the voltage detection relays sense AC.
 - **AC supply.** The installer has checked Off and each fitted supply separately. The selected source, contact position and camper AC agree.
 - **Chargers.** Each fitted charger reports the expected state. Verify charging current when the source is available and the battery calls for a charge.
 - **Controls.** Return all supervised relay switches to Auto. Select the intended equipment settings and [Active or Storage](#operating-modes).

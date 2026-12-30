@@ -291,7 +291,13 @@ static bool pzemAcDecode(const uint8_t *frame, size_t length, PzemAcMeterState &
   state.alarmStatus = alarmRaw;
   state.alarmKnown = true;
   state.connected = true;
-  state.lastResponseMs = millis();
+  const uint32_t receivedMs=millis(); // Timestamp only a complete valid AC response.
+  if (state.validReplies) { // A first reading has no measured interval.
+    state.replyIntervalMs=receivedMs-state.lastResponseMs; // Unsigned subtraction survives timer rollover.
+    if (state.replyIntervalMs>state.longestReplyIntervalMs) state.longestReplyIntervalMs=state.replyIntervalMs; // Keep the worst observed bus delay.
+  } // Retain the interval across a failed poll until the next valid reading arrives.
+  ++state.validReplies; // A repeated register value can still be a separate successful transaction.
+  state.lastResponseMs=receivedMs; // The Line Power check consumes the new sample on this pass.
   return true;
 }
 
@@ -400,7 +406,9 @@ void servicePzemAc() {
       pzemAcNextPollMs=now+10UL; // Observe the serial frame gap, then let other due devices use the bus.
       return;
     }
-    const uint32_t deadline=(!pzemAcPendingEnvironment && !pzemAcPendingDc) ? 900UL : 450UL; // Reserve time for the next AC poll even if a different meter is unplugged.
+    const auto *pendingDc=pzemAcPendingDc && !pzemAcPendingEnvironment && pzemAcPendingValid && !available ? configuredPzemAcMeter(pzemAcPendingId) : nullptr; // Never shorten a reply already arriving.
+    const bool silentDc=pendingDc && !pendingDc->connected && pendingDc->responseFailures && linePowerMeter(); // Keep the normal first attempt and every connected device's full response window.
+    const uint32_t deadline=(!pzemAcPendingEnvironment && !pzemAcPendingDc) ? 900UL : silentDc ? 120UL : 450UL; // An absent DC unit has 120 ms to start its reply between consecutive AC polls.
     if (static_cast<uint32_t>(now - pzemAcRequestStartedMs) >= (pzemAcMeters.empty()?PZEM_AC_RESPONSE_TIMEOUT_MS:deadline)) { // Keep the existing standalone sensor timeout.
       if (pzemAcPendingValid) { if (pzemAcPendingEnvironment) { if (EnvironmentSensorState *state = configuredEnvironmentSensor(pzemAcPendingId)) environmentMarkFailure(*state); } else if (PzemAcMeterState *state = configuredPzemAcMeter(pzemAcPendingId)) pzemAcMarkFailure(*state); } // Do not mark a replacement identity failed for an invalidated request.
       pzemAcAwaitingResponse = false;
@@ -408,7 +416,7 @@ void servicePzemAc() {
       pzemAcPendingEnvironment = false;
       pzemAcPendingId[0] = 0;
       pzemAcPendingUnit = 0;
-      pzemAcNextPollMs = now + 250UL;
+      pzemAcNextPollMs=now+10UL; // Leave the serial quiet interval without blocking the next device for a quarter second.
     }
     return;
   }
@@ -420,10 +428,15 @@ void servicePzemAc() {
   }
   PzemAcMeterState *state = nullptr; EnvironmentSensorState *environment = nullptr;
   auto *line=linePowerMeter(); // Prioritize only the chosen combined-current channel.
-  if (line && (!line->lastRequestMs || now-line->lastRequestMs>=PZEM_AC_POLL_INTERVAL_MS)) state=line; // Other meters and sensors keep their round-robin turns.
+  constexpr uint32_t lineIntervalMs=200UL; // Ask the selected combined AC meter five times per second without speeding up other devices.
+  const bool lineDue=line && (!line->lastRequestMs || now-line->lastRequestMs>=lineIntervalMs); // Never overlap an outstanding transaction.
+  static bool lastWasLine=false; // A slow or absent Line Power meter must not monopolize the shared port.
+  if (lineDue && !lastWasLine) state=line; // Prioritize a due Line Power read after another device.
   if (!state) { if (pzemAcPreferEnvironment) environment=nextEnvironmentSensorState(); else state=nextPzemAcState(); } // Preserve fair rotation for the other devices.
   if (!state && !environment) { if (pzemAcPreferEnvironment) state = nextPzemAcState(); else environment = nextEnvironmentSensorState(); }
+  if (lineDue && !state && !environment) state=line; // Use the next free slot when no other device is due.
   if (!state && !environment) { pzemAcNextPollMs=now+10UL; return; } // An idle polling slot is not a failed request.
+  lastWasLine=state && state==line; // Track an attempted transaction even if transmission fails.
   const bool isEnvironment = environment != nullptr;
   const bool sent = environment ? environmentSendRequest(*environment) : state && pzemAcSendRequest(*state);
   if (!sent) {
@@ -469,6 +482,7 @@ static String pzemMetersJson(bool dc) {
       ",\"power_factor\":" + (fresh && state->powerFactor.valid ? String(state->powerFactor.value, 2) : String("null")) +
       ",\"last_request_ms\":" + state->lastRequestMs +
       ",\"last_response_ms\":" + state->lastResponseMs +
+      (dc ? String("") : String(",\"valid_replies\":")+state->validReplies+",\"reply_interval_ms\":"+state->replyIntervalMs+",\"longest_reply_interval_ms\":"+state->longestReplyIntervalMs) + // Expose observed AC reply spacing without inventing a sensor conversion rate.
       ",\"response_failures\":" + state->responseFailures + "}";
   }
   return result + ']';

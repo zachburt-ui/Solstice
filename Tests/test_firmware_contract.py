@@ -2281,7 +2281,7 @@ int main() { // Construct a valid generation using the real integrity writer.
 enum class ModularDeviceFamily { PZEM_AC, PZEM_DC, JRTH424_ENVIRONMENT }; enum class ModularDeviceTransport { RS485 }; struct ModularDeviceRecord { char id[24]="meter"; char role[32]=""; bool used=true,enabled=true; uint8_t modbusUnitId=1; ModularDeviceFamily family=ModularDeviceFamily::PZEM_AC; ModularDeviceTransport transport=ModularDeviceTransport::RS485; } record; // Model the configured meter and shared bus record shape.
 struct EnvironmentSensorState { char id[24]{}; uint8_t unitId=1; bool connected=false; uint32_t responseFailures=0,lastRequestMs=0; }; std::deque<EnvironmentSensorState> environmentSensors; // Keep optional JRTH inventory present without adding a sensor assertion here.
 bool environmentRoleIsValid(const char *) { return true; } bool environmentSensorRecord(const ModularDeviceRecord &r) { return r.used&&r.enabled&&r.family==ModularDeviceFamily::JRTH424_ENVIRONMENT&&r.transport==ModularDeviceTransport::RS485; } EnvironmentSensorState *configuredEnvironmentSensor(const char *) { return nullptr; } bool environmentDecode(const uint8_t *,size_t,EnvironmentSensorState &) { return false; } bool environmentSendRequest(EnvironmentSensorState &) { return false; } void environmentMarkFailure(EnvironmentSensorState &) {} // Supply neutral dependencies introduced by the shared poller.
-struct PzemAcMeterState { char id[24]="meter"; uint8_t unitId=1; bool dc=false; uint32_t lastRequestMs=0; }; std::deque<PzemAcMeterState> pzemAcMeters; // Keep old and replacement runtime states separate.
+struct PzemAcMeterState { char id[24]="meter"; uint8_t unitId=1; bool dc=false,connected=false; uint32_t lastRequestMs=0,responseFailures=0; }; std::deque<PzemAcMeterState> pzemAcMeters; // Keep old and replacement runtime states separate.
 PzemAcMeterState *linePowerMeter(){return nullptr;} // Ownership changes use the regular round robin.
 bool pzemAcAwaitingResponse=false,pzemAcPendingValid=false,pzemAcPendingDc=false,pzemAcPendingEnvironment=false,pzemAcPreferEnvironment=false; char pzemAcPendingId[24]{}; uint8_t pzemAcPendingUnit=0; uint32_t pzemAcRequestStartedMs=0,pzemAcNextPollMs=0,pzemAcReconcileMs=0; size_t pzemAcNextIndex=0,environmentNextIndex=0; constexpr uint32_t PZEM_AC_RESPONSE_TIMEOUT_MS=3000,PZEM_AC_POLL_INTERVAL_MS=1000; constexpr size_t PZEM_AC_RESPONSE_LENGTH=25,ENVIRONMENT_RESPONSE_LENGTH=9; constexpr uint32_t ENVIRONMENT_POLL_INTERVAL_MS=1000; // Retain the real transaction bookkeeping.
 uint32_t now=100,available=0,lastByte=0; int decoded=0,failed=0,drained=0,sent=0; uint32_t millis() { return now; } bool pzemAcRecord(const ModularDeviceRecord &r) { return r.enabled; } const ModularDeviceRecord *findModularDevice(const char *id) { return id && !strcmp(id,record.id)?&record:nullptr; } // Supply the current registry and monotonic clock.
@@ -2612,6 +2612,7 @@ int main(){
             self.skipTest("A host C++ compiler is required")
         harness = r"""
 #include <cassert> // Verify policy evidence follows the actual configured charger.
+#include <cmath> // Use the production slot's unknown current marker.
 #include <cstdint> // Provide fixed-width policy timestamps.
 #include <cstdlib> // Provide the synthetic external allocator.
 #include <cstring> // Compare physical device identities.
@@ -5459,6 +5460,19 @@ int main(){
  auto zero=frame(2,{1348,0,0,0,770,0,0,0});assert(pzemAcDecode(zero.data(),zero.size(),*m));assert(dcLoadMeterState.fresh()&&dcLoadMeterState.powerW()==0);
  pzemAcMarkFailure(*m);assert(!m->fresh()&&!dcLoadMeterState.fresh());
  assert(freshConfiguredPzemAcMeter()&&freshConfiguredPzemAcMeter()->unitId==1);
+ const uint32_t previous=linePowerMeter()->lastRequestMs; // Record the real driver timestamp before the next prioritized transaction.
+ tick=previous+180;servicePzemAc();assert(!pzemAcAwaitingResponse); // No polling burst between complete frames.
+ tick=previous+200;servicePzemAc();assert(pzemAcAwaitingResponse&&solsticeRs485Serial.tx[0]==1); // Only the selected AC meter is due at 200 ms.
+ receive(ac);assert(linePowerMeter()->validReplies==2&&linePowerMeter()->replyIntervalMs==200&&linePowerMeter()->longestReplyIntervalMs==200); // Measure completed replies independently of the HTTP client.
+ tick=previous+1000;servicePzemAc();assert(solsticeRs485Serial.tx[0]==1);receive(ac); // A due AC poll retains priority.
+ tick+=55;servicePzemAc();assert(pzemAcPendingDc&&pzemAcAwaitingResponse); // The absent DC unit still has a regular slot.
+ tick+=120;servicePzemAc();assert(!pzemAcAwaitingResponse&&!m->connected); // Bound a completely silent repeat request.
+ tick=previous+1200;servicePzemAc();assert(solsticeRs485Serial.tx[0]==1);receive(ac); // The AC meter is not left behind a 700 ms timeout.
+ tick=previous+2000;servicePzemAc();receive(ac);tick+=60;servicePzemAc();assert(pzemAcPendingDc&&pzemAcAwaitingResponse); // Repeat the disconnected poll on schedule.
+ tick+=90;receive(dc);assert(m->fresh()); // A returning DC unit is recognized immediately.
+ tick=previous+3000;servicePzemAc();receive(ac);tick+=70;servicePzemAc();assert(pzemAcPendingDc&&pzemAcAwaitingResponse); // The recovered unit has its original deadline.
+ tick+=150;servicePzemAc();assert(pzemAcAwaitingResponse);receive(dc);assert(m->fresh()); // Connected devices can take the full time to reply.
+
  assert(pzemAcDecode(dc.data(),dc.size(),*m));modularDevices[1].modbusUnitId=3;reconcilePzemAcStates();
  m=configuredPzemAcMeter("dc");assert(m->unitId==3&&!m->fresh()&&!dcLoadMeterState.fresh());
  modularDevices[0].enabled=false;reconcilePzemAcStates();assert(!freshConfiguredPzemAcMeter());
@@ -5483,7 +5497,7 @@ int main(){
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); source = root / 'meters.cpp'; binary = root / 'meters.exe'
             source.write_text(code, encoding='utf-8')
-            compiled = subprocess.run([shutil.which('g++'), '-std=c++17', str(source), '-o', str(binary)], capture_output=True, encoding='utf-8', timeout=45)
+            compiled = subprocess.run([shutil.which('g++'), '-std=c++17', '-I', str(FIRMWARE), str(source), '-o', str(binary)], capture_output=True, encoding='utf-8', timeout=45)
             self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
             result = subprocess.run([str(binary)], capture_output=True, encoding='utf-8', timeout=15)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -10971,7 +10985,7 @@ int main(){
   }
   assert(!states.retain(0,row,strlen(row),1000,"battery","charge_fet"));
   assert(states.finish(output,count)&&count==6);
-  for(auto pattern:{"0,0,0,0,2,0,bool","8000002,2,0,bool","9.625,9.625,9.625,9.625,2,0,W","11,11,11,11,2,0,cycles","12,12,12,12,2,0,cycles"})assert(output.find(pattern)!=std::string::npos);
+  for(auto pattern:{"0,0,0,0,2,0,bool","1,1,1,1,2,0,bool","9.625,9.625,9.625,9.625,2,0,W","11,11,11,11,2,0,cycles","12,12,12,12,2,0,cycles"})assert(output.find(pattern)!=std::string::npos);
   {
     constexpr uint32_t monthStart=3600U; // Keep the synthetic month away from the zero epoch guard.
     constexpr unsigned minutes=30U*24U*60U; // Exercise a complete thirty-day minute recording.

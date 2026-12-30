@@ -70,6 +70,12 @@ async function loadBatteryCycleHistory(){
     if(generation===dailyCycleRequest){dailyCycleTriedAt=Date.now();dailyCycleController=null;dailyCycleLoading=false;refreshDailyCycleText(day)} // Preserve samples and fault details already on screen.
   }
 }
+var dailyRetryAt=0; // Only an unsuccessful calendar read schedules another request.
+function retryVisibleCalendar(){ // The History page normally suppresses live polling while inspecting saved data.
+  if(PREVIEW||page!=='history'||historyTab!=='daily'||dailyHistoryRange==='24h'||document.hidden||controlCommandPending||firmwareUpload.active||dashboardSettingsRead||refreshInFlight)return; // Preserve normal background and command priorities.
+  if(!dailyHistoryError||dailyFailedKey!==dailyViewKey()||dailyHistoryLoading||Date.now()<dailyRetryAt)return; // Keep the original range and never start overlapping requests.
+  void loadDailyHistory(false,true); // Reuse a complete calendar received since the failure or retry the selected period in place.
+} // A successful reply ends recovery without disturbing the selected charger.
 function unpackDailyHistory(data){
   if(Array.isArray(data))return data;
   if(!data||!Array.isArray(data.columns)||!Array.isArray(data.rows))throw Error();
@@ -285,7 +291,7 @@ async function loadDailyHistory(force,background){ // Publish the selected perio
       } // Earlier totals must never become this chart's data.
     }catch(error){ // Retain the last good range under its original name.
       if(sequence!==dailyLoadSequence)return; // A cancelled read cannot put the new range in error.
-      dailyHistoryError=true;dailyFailedKey=key; // Offer an immediate manual retry even when the request timed out.
+      dailyHistoryError=true;dailyFailedKey=key;dailyRetryAt=Date.now()+15000; // Offer an immediate manual retry even when the request timed out.
     }finally{if(sequence===dailyLoadSequence){ // Only release the current reader.
       dailyHistoryLoading=false;dailyReadController=null;dailyReadTask=null; // Completion alone does not certify data.
       if(page==='history'&&(historyTab==='daily'||historyTab==='totals'))render();

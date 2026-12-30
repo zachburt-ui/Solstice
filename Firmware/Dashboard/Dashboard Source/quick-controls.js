@@ -42,9 +42,15 @@ function chargerRoom(s){ // Only a confirmed reservation can explain why this ch
   var free=Math.max(0,Math.round((limit.effective_a-limit.reserved_a-limit.solar_a)*10)/10); // Round for display only.
   return free<s.output_a?{free:free,needed:s.output_a,reserved:limit.reserved_a,solar:limit.solar_output||[]}:null; // The controller owns the permission decision.
 } // End current comparison.
+function lineApplianceStatus(s){ // Give every AC charger view the same reason when a camper load takes priority.
+  if(s.reason==='Appliances using Line Power')return 'Paused for appliances'; // No specific appliance is identified by the shared meter.
+  if(s.reason==='Charger and reserve exceed supply')return 'Charger exceeds available power'; // This setting cannot fit even when other loads are off.
+  return ''; // Other operating conditions keep their own messages.
+} // End Line Power messages.
 function chargerMapStatus(s){ // Use short reasons on the compact diagram and the full explanation in details.
   if(lineChargerWaitingForHeat(s))return 'Waiting for heat'; // The heater can be active independently of the AC request.
   if(!s||s.commanded!==false||s.relay_on!==false||!s.requested||s.permitted!==false)return 'Available'; // A connected idle input is separate from a denied start.
+  if(lineApplianceStatus(s))return lineApplianceStatus(s); // Do not label a paused charger as available.
   if(s.reason==='Checking AC current'||s.reason==='Charger restart delay')return s.restart_remaining_s>0?'Checking AC current \u00b7 '+s.restart_remaining_s+' s':'Checking AC current'; // Report the AC check without promising a start.
   return ({'Waiting for AC reading':'Reading AC amps','Checking battery voltage':'Checking voltage','Waiting for battery voltage':'Checking voltage','Battery voltage limit':'Voltage limit','Waiting for battery voltage to fall':'Voltage high','Charge current limit':'Battery current limit','Checking charger current':'Checking current'})[s.reason]||'Available'; // Avoid presenting the idle input as permission to start.
 } // End compact charger label.
@@ -52,6 +58,7 @@ function acChargerWait(s){ // One AC decision for Overview and Battery, independ
   if(!s.installed||s.requested!==true||s.permitted!==false||s.commanded!==false||!s.reason)return ''; // Describe only an actual pending charge.
   var room=chargerRoom(s); // Express the current limit in the same units on both sides.
   if(room)return 'The charger can supply '+number(room.needed,room.needed%1?1:0,' A')+'. The battery has room for '+number(room.free,room.free%1?1:0,' A')+' more.'; // A reservation is separate from measured output.
+  if(lineApplianceStatus(s))return lineApplianceStatus(s); // Use the same wording on Battery and the charger page.
   if(s.reason!=='Checking AC current'&&s.reason!=='Charger restart delay')return s.reason; // Other limits keep their own explanation.
   return Number.isInteger(s.restart_remaining_s)&&s.restart_remaining_s>0?'Checking AC current \u00b7 '+s.restart_remaining_s+' s':'Checking AC current'; // This countdown follows fresh measurements, never a browser timer.
 } // End separate charger reason.

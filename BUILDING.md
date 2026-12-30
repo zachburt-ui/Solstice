@@ -10,6 +10,8 @@ Windows is the primary interface. It runs its own local dashboard and connects d
 
 For every shared change, update the controller behavior and the two interfaces together. Use the same control names, units, limits, status messages and recovery behavior. Keep Windows features such as the offline guide in the app. Build that guide from the maintained user guide.
 
+**Hard rule. Keep the user guide concise and current.** Update the steps, wiring and troubleshooting that change with the product. Use the names on the screen and explain how to check the result. Cut repetition. Keep design decisions, test evidence and release notes in separate documents. Verify the links and offline guide before release.
+
 Before publishing, test the same working, unavailable and recovered device states in Windows and in the web dashboard at desktop and phone sizes. Compare both with the controller’s actual response. Verify the installed firmware version, served dashboard and Windows build separately. Distinguish simulated tests from equipment observations.
 
 Push reviewed changes to GitHub as checks pass. Publish the matching Windows installer, portable ZIP and checksums with the release notes. Keep private settings, credentials, device identities, field logs and provisioned firmware out of the public checkout.

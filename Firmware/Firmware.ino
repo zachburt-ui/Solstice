@@ -79,7 +79,7 @@ public:
 };
 
 
-constexpr char SOLSTICE_VERSION[] = "v4.3.1"; // The serialized production build advances this three-part identity.
+constexpr char SOLSTICE_VERSION[] = "v4.3.3"; // The serialized production build advances this three-part identity.
 constexpr char SOLSTICE_HOSTNAME[] = "solstice"; // Keep the local Solstice mDNS hostname in one firmware-visible value.
 /* Advance this only when the owner explicitly replaces the commissioning
  * Wi-Fi profile. It lets a normal firmware upload seed the requested profile
@@ -276,6 +276,9 @@ struct PzemAcMeterState { // Keep one runtime measurement state for each configu
   bool connected = false; // Require a valid current Modbus response before publishing the meter online.
   uint32_t lastRequestMs = 0; // Preserve request timing for bounded polling diagnostics.
   uint32_t lastResponseMs = 0; // Preserve response timing for freshness and diagnostics.
+  uint32_t replyIntervalMs = 0; // Measure consecutive valid AC replies on the controller independently of dashboard sampling.
+  uint32_t longestReplyIntervalMs = 0; // Retain delays caused by other bus traffic or lost replies for commissioning.
+  uint32_t validReplies = 0; // Distinguish repeated HTTP observations from distinct meter replies.
   uint32_t responseFailures = 0; // Count failed or invalid responses without manufacturing a reading.
   bool fresh() const { // Report only a recent complete measurement block.
     return connected && lastResponseMs && static_cast<uint32_t>(millis() - lastResponseMs) <= CONTROLLER_STALE_MS;

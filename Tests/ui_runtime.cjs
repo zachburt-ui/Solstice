@@ -400,7 +400,7 @@ assert.equal(context.localChannelRole('outputs',6).name,'Renogy Enable'); // Use
 const truckReference=fs.readFileSync(path.join(__dirname,'../Firmware/Documents/Engineering/UI_ICON_REFERENCE.md'),'utf8').split('\n').find(line=>line.startsWith('| '+String.fromCharCode(96)+'truck'+String.fromCharCode(96)+' |')); // Use the approved pickup silhouette as the independent reference.
 assert.ok(truckReference&&context.glyph('truck').includes(truckReference.split(String.fromCharCode(96))[3]),'vehicle icon matches the maintained pickup drawing'); // Keep the renderer and the icon reference paired.
 for(const [type,key] of [['AC Charger','ac_charger_power_w'],['Renogy','renogy_power_w']]){ // Check the sample measurements for the registry-defined units.
-  const reading=context.state.power_balance[key];assert.equal(context.liveFlowWatts(context.configuredLocalType(type).id),reading>0?reading:null); // Only a positive supplied reading animates the power path.
+  const reading=context.state.power_balance[key];assert.equal(context.liveFlowWatts(context.configuredLocalType(type).id),reading>=0&&reading!==null?reading:null); // Preserve a measured zero in the public preview.
 } // End sample power checks.
 assert.ok(context.powerNodes().includes('ProStar40'));
 const previewChargeRows=context.chargerStatusRows();
@@ -465,7 +465,8 @@ for (const item of context.pages()) {
   assert.equal(typeof rendered, 'string', item.id);
   assert.ok(!/hot[ -]?plug|heating water|autopilot/i.test(rendered), item.id);
 }
-assert.ok(!context.powerNodes().includes('ProStar40'),'offline ProStar stays out of the live power-flow diagram');
+assert.match(context.dcPowerHeading(),/ProStar40 offline/,'name the missing source beside the partial reading'); // The explanation is separate from the circuit.
+assert.ok(!context.powerNodes().replace(context.dcPowerHeading(),'').includes('ProStar40'),'offline ProStar stays out of the live power-flow diagram'); // An offline device cannot animate.
 {
   const savedState=context.state; // Keep the surrounding charger registry fixture intact.
   context.state={...savedState,controllers:[{id:'TriStar60',kind:'TriStar60',name:'TriStar',enabled:true,fresh:true,charge_power_w:0.4}]}; // Exercise real trickle charging below one watt.
@@ -822,6 +823,20 @@ for(const [sample,text,tone] of [[{pin_known:true,pin_high:true},'Output on','ch
 const savedHistoryRows=context.dailyHistoryData,savedHistoryKey=context.dailyDataKey;context.dailyHistoryData=[];context.dailyDataKey=''; // Model a cold selected period without discarding the test fixture.
 assert.equal(context.dailyGroups('all').length,0);assert.match(context.dailyHistoryMarkup(),/concept-empty[\s\S]*Loading recorded solar energy/);assert.doesNotMatch(context.dailyHistoryMarkup(),/class="daily-column/); // A cold view shows bounded loading copy and no fabricated day bars.
 context.dailyHistoryData=savedHistoryRows;context.dailyDataKey=savedHistoryKey; // Restore the observed records.
+{ // A dropped Year request must not report an empty solar history.
+ const keys=['page','historyTab','dailyHistoryRange','dailyDataKey','dailyHistoryError','dailyFailedKey','dailyRetryAt','dailyHistoryLoading','dailyHistoryData','PREVIEW','loadDailyHistory','dashboardSettingsRead','refreshInFlight','historySolarScope']; // Isolate the simulated outage.
+ const prior=Object.fromEntries(keys.map(k=>[k,context[k]])); // Preserve subsequent fixtures.
+ Object.assign(context,{page:'history',historyTab:'daily',dailyHistoryRange:'365d',dailyDataKey:'solar|7d',dailyHistoryError:true,dailyFailedKey:'solar|365d',dailyHistoryLoading:false,dailyHistoryData:[],historySolarScope:'all'}); // The old week is not a year.
+ const failed=context.dailyHistoryMarkup();assert.match(failed,/load solar history/);assert.doesNotMatch(failed,/No recorded solar energy/); // A failed transfer says why the chart is missing.
+ let attempts=0;Object.assign(context,{PREVIEW:false,dashboardSettingsRead:null,refreshInFlight:false,dailyRetryAt:Date.now()+30000,loadDailyHistory(){attempts++;}}); // Count retries without contacting a controller.
+ context.retryVisibleCalendar();assert.equal(attempts,0);context.dailyRetryAt=0;context.retryVisibleCalendar();assert.equal(attempts,1); // Recover without leaving History.
+ context.dailyHistoryLoading=true;context.retryVisibleCalendar();assert.equal(attempts,1); // A pending read owns its request.
+ Object.assign(context,{PREVIEW:true,dailyHistoryLoading:false,dailyDataKey:'solar|365d',dailyFailedKey:'',dailyHistoryError:false}); // A successful response can genuinely be empty.
+ assert.match(context.dailyHistoryMarkup(),/No recorded solar energy/); // An empty year is distinct from a failed transfer.
+ context.dailyHistoryData=[{epoch:context.historyDayStart(Date.now()/1000)-180*86400,controller:'TriStar60',yield_kwh:0.25,quality:'calculated'}]; // One older day outside the 90-day range.
+ assert.equal(context.conceptPlot().total,250);assert.match(context.dailyHistoryMarkup(),/data-obs-bar-start/); // Confirm the annual bar and watt-hours.
+ Object.assign(context,prior); // Restore the earlier data and selection.
+} // End recovery regression.
 const archivedDay=1700028000,daySeconds=86400; // Model a selected range entirely before the workstation's current date.
 const priorBounds=context.dailyCycleExportBounds(new Set([archivedDay+daySeconds,archivedDay]),archivedDay+20*daySeconds); // Pass the dates out of order to exercise the endpoint calculation.
 assert.equal(priorBounds.from,archivedDay);assert.equal(priorBounds.to,archivedDay+daySeconds*2-1); // Both archived days are included exactly.
@@ -925,7 +940,7 @@ context.settings=savedSettingsForCanonicalRoles;context.state=savedStateForCanon
 console.log('PASS: saved board channels, direct relay overrides and feedback-based AC source selection'); // Identify the covered user flows.
 assert.equal(context.validateHardwareRecord('Renogy','Board I/O','board','','','0,8,1,1',false,false),'');
 assert.ok(context.validateHardwareRecord('Renogy','Board I/O','board','','','9,0,1,1',false,false),'out-of-range local channel is rejected');
-assert.ok(context.validateHardwareRecord('Renogy','Ethernet','board','','','8000002',false,false),'local equipment cannot use a network transport');
+assert.ok(context.validateHardwareRecord('Renogy','Ethernet','board','','','1,1,1,1',false,false),'local equipment cannot use a network transport');
 const previousSettingsForLocal = context.settings;
 const previousStateForLocal = context.state;
 const reservedLocalSettings = { ...structuredClone(previousSettingsForLocal),
@@ -1669,7 +1684,7 @@ context.settings.modular_devices=beforeSunSaver;
 
 // Generator controls must expose sequencing, not confuse output command with engine feedback.
 const beforeGeneratorDevices=context.settings.modular_devices;
-context.settings.modular_devices=[{id:'generator',type:'Generator',system_role:true,name:'Generator',role:'Generator',icon:'generator',connection:'Board I/O',serial:'8000003',enabled:true}];
+context.settings.modular_devices=[{id:'generator',type:'Generator',system_role:true,name:'Generator',role:'Generator',icon:'generator',connection:'Board I/O',serial:'0,3,1,1',enabled:true}];
 const beforeOverviewGenerator=context.state.generator;
 context.state.generator={running_known:true,running:true,phase:'running',command_on:true};
 assert.match(context.overviewGeneratorControl(),/charger-charge-row charging.*<span>Running<\/span>/);
@@ -1680,7 +1695,7 @@ context.state.generator={running_known:false,running:true,phase:'running',comman
 assert.match(context.overviewGeneratorControl(),/charger-charge-row unavailable.*<span>Unknown<\/span>/);
 context.settings.modular_devices=[];
 assert.equal(context.overviewGeneratorControl(),'');
-context.settings.modular_devices=[{id:'generator',type:'Generator',system_role:true,name:'Generator',role:'Generator',icon:'generator',connection:'Board I/O',serial:'8000003',enabled:true}];
+context.settings.modular_devices=[{id:'generator',type:'Generator',system_role:true,name:'Generator',role:'Generator',icon:'generator',connection:'Board I/O',serial:'0,3,1,1',enabled:true}];
 context.state.generator=beforeOverviewGenerator;
 assert.match(context.generatorControlSummary({phase:'cooldown',command_on:true}),/Cooling down - output on/);
 assert.match(context.generatorControlSummary({phase:'running',command_on:true,running_known:false}),/running unconfirmed/);
@@ -1713,7 +1728,7 @@ console.log('PASS: Power Flow hides disconnected devices despite stale settings,
 const savedGeneratorDevices=context.settings.modular_devices;
 context.settings.modular_devices=[];
 assert.doesNotMatch(context.generatorControlButtons({phase:'off',command_on:false},true),/class="selected"/,'an absent generator cannot have a selected command');
-context.settings.modular_devices=[{id:'generator',type:'Generator',system_role:true,name:'Generator',role:'Generator',icon:'generator',connection:'Board I/O',serial:'8000003',enabled:true}];
+context.settings.modular_devices=[{id:'generator',type:'Generator',system_role:true,name:'Generator',role:'Generator',icon:'generator',connection:'Board I/O',serial:'0,3,1,1',enabled:true}];
 function genButton(g,action){return context.generatorControlButtons(g,true).match(/<button\b[^>]*>/g).find(tag=>tag.includes('data-generator="'+action+'"'));} // Check a specific action independently of markup order.
 assert.match(genButton({phase:'off',command_on:false,running_known:true,running:false},'stop'),/aria-pressed="true" disabled/); // Confirmed stopped selects Stop.
 assert.match(genButton({phase:'running',command_on:true,running_known:true,running:true},'start'),/aria-pressed="true" disabled/); // Confirmed running selects Start.

@@ -22,7 +22,7 @@ vm.createContext(context);vm.runInContext(js.slice(0,js.lastIndexOf('(async func
     const pageEvents={},box=vm.createContext({...context,window:{...context.window,addEventListener(name,listener){pageEvents[name]=listener}}}),run=x=>vm.runInContext(x,box); // Capture this page's real close handler in its isolated browser window.
     vm.runInContext(js.slice(0,js.lastIndexOf('(async function()')),box); // Run the assembled dashboard in isolation.
     await run('loadSettings()');run('state=mock;stateLoadError=false'); // Avoid all network and device activity.
-    box.settings.modular_devices=[{id:'inverter',type:'Inverter',serial:'8000002',enabled:true},{id:'ac_charger',type:'AC Charger',serial:'0,8,1,1',enabled:true}]; // Both registered outputs have explicit addresses.
+    box.settings.modular_devices=[{id:'inverter',type:'Inverter',serial:'1,1,1,1',enabled:true},{id:'ac_charger',type:'AC Charger',serial:'0,8,1,1',enabled:true}]; // Both registered outputs have explicit addresses.
     const outputs=Array.from({length:8},(_,i)=>({channel:i+1,mode:'auto',temporary:'auto',active_high:true,pin_known:true,pin_high:i===2})); // Only Line Power is asserted.
     box.state.local_io={assignments_valid:true,relay_view:'boot-1',relay_timeout_ms:12000,transfer_design:'Dual contactor',inverter_do:1,inverter_contactor_do:2,line_power_contactor_do:3,camper_dc_do:4,fan_do:5,renogy_do:6,furnace_do:7,ac_charger_do:8,outputs}; // Use the active map, independent of the saved defaults.
     box.state.ats={hardware:'Dual contactor',requested:'auto',commissioned:true,off_supported:true,phase:'confirmed',contact_a:false,contact_b:true,output_ac_valid:true,effective:'source-b'}; // The contactors share one automatic mode.
@@ -72,6 +72,9 @@ vm.createContext(context);vm.runInContext(js.slice(0,js.lastIndexOf('(async func
     } // End per-role readback.
     const delay={...box.state.line_charge,reason:'Charger restart delay',restart_remaining_s:12}; // Match the qualified restart state.
     assert.equal(box.acChargerWait(delay),'Checking AC current \u00b7 12 s');assert.equal(box.acChargerWait({...delay,reason:'Checking AC current'}),box.acChargerWait(delay));assert.equal(box.acChargerWait({...delay,commanded:true}),''); // Do not show a countdown after pickup.
+    const appliance={...delay,reason:'Appliances using Line Power',relay_on:false,heat_for_charge:false,full_draw_a:14.6,supply_a:15,reserve_a:0,current_a:1.67}; // Simulate any appliance using the remaining AC budget.
+    assert.equal(box.acChargerWait(appliance),'Paused for appliances');assert.equal(box.chargerMapStatus(appliance),'Paused for appliances'); // The diagram and details agree.
+    assert.match(box.lineHeadroomRows(appliance),/Maximum before charging.*0\.4 A/); // Preserve the fractional amount available to other loads.
     assert.equal(box.acChargerWait({...delay,reason:'Line Power unavailable'}),'Line Power unavailable'); // Only the actual restart delay is counted down.
     assert.match(rows[7],/aria-checked="false"[^>]+data-relay-mode="off"/);assert.match(rows[7],/Return this relay to Auto/); // A pending request can be cancelled without painting the relay on.
     Object.assign(outputs[7],{latch_known:true,latch_high:true,pin_high:true}); // Simulate a matching electrical response.
@@ -180,18 +183,19 @@ vm.createContext(context);vm.runInContext(js.slice(0,js.lastIndexOf('(async func
     const charger=invoke("equipmentPolicyFields('lineCharger',settings)"),battery=invoke("equipmentPolicyFields('charging',settings)"); // Verify per-device ownership.
     for(const name of ['charge_limit_ac_a','line_full_draw_a','line_reserve_a','line_restart_ms']){assert.ok(charger.includes('name="'+name+'"'));assert.ok(!battery.includes('name="'+name+'"'))} // Keep AC quantities separate from cell limits.
     assert.match(battery,/name="charge_limit_profile"/);assert.match(battery,/name="charge_limit_cells"/); // Custom settings are inline.
+    assert.deepEqual(JSON.parse(invoke('JSON.stringify([settings.charge_limit_ac_a,settings.line_full_draw_a,settings.line_reserve_a,settings.line_supply_a,settings.line_restart_ms])')),[65,14.6,0,15,5000]); // The planned AC estimate and DC output stay distinct.
     const p=JSON.parse(invoke('JSON.stringify(settings.charge_limit_preset)'));assert.equal(box.cellTableError(p,8),''); // The exact preset can seed a draft.
     const clone=JSON.parse(JSON.stringify(p));clone.bands[0].from_c=-5;clone.bands[0].rates[0]=0; // Cold temperatures and zero limits are legitimate.
     assert.equal(box.cellTableError(clone,8),'');assert.ok(!box.cellTableMatches(clone,p));assert.ok(box.cellTableMatches(p,p)); // Detect a different readback.
     clone.bands[0].rates[0]=-1;assert.ok(box.cellTableError(clone,8));clone.bands[0].rates[0]=0;clone.bands[1].from_c=-5;assert.ok(box.cellTableError(clone,8)); // Reject negative rates and duplicate boundaries.
-    invoke("Object.assign(state.line_charge,{requested:true,heat_requested:true,heat_accepted:true,heat_for_charge:true,heater_on:null,heater_c:6,target_c:12,heat_reason:'Heat requested',reason:'Set full AC draw'})"); // Reproduce the installed timed reply while the charger needs its own setting.
+    invoke("Object.assign(state.line_charge,{requested:true,commanded:true,relay_on:true,permitted:true,heat_requested:true,heat_accepted:true,heat_for_charge:true,heater_on:null,heater_c:6,target_c:12,heat_reason:'Heat requested',reason:'Set full AC draw'})"); // Reproduce the installed timed reply while the charger needs its own setting.
     const overview=invoke('overviewBatteryTemperature({})'),chargerStatus=invoke('lineChargerGroups(lineLive())'),heatRows=invoke('heatingRows(lineLive())'); // Exercise all shared status surfaces.
     assert.match(overview,/Heater on/);assert.match(overview,/Cells 6.0 °C · Preheat 12.0 °C/);assert.equal(invoke('heaterRequestStatus(state.battery.jbd)'),'Heater on'); // The original 6 to 12 reading is explicit.
     assert.match(heatRows,/Heater on/);assert.match(heatRows,/Unconfirmed/);assert.match(heatRows,/Preheat target/);assert.match(chargerStatus,/Set full AC draw/); // Charger setup stays in Operation.
     assert.doesNotMatch(overview+heatRows,/>Heating<|Heat requested|Set full AC draw|>Off</);assert.equal(chargerStatus.split('Set full AC draw').length,2); // No duplicate or contradictory heater rows.
     assert.match(invoke("lineChargerGroups({...lineLive(),full_draw_a:6.606})"),/6\.606 A/); // Preserve all three decimal places in the charger allowance.
     for(const reason of ['Appliances using Line Power','Line Power unavailable','Line Power overload']){ // A charger restriction does not stop a battery-powered heater.
-      box.state.line_charge.reason=reason;assert.ok(invoke('lineChargerGroups(lineLive())').includes(reason));assert.equal(overview,invoke('overviewBatteryTemperature({})')); // The battery status stays unchanged.
+      box.state.line_charge.reason=reason;assert.ok(invoke('lineChargerGroups(lineLive())').includes(box.acChargerWait(box.state.line_charge)||reason));assert.equal(overview,invoke('overviewBatteryTemperature({})')); // The battery status stays unchanged.
     } // End charger reason sweep.
     assert.equal(invoke("heaterRequestStatus({fresh:true,heater_state_known:true,heater_on:false,heater_timed_requested:false})"),'Heater off'); // Another pack cannot borrow the primary reply.
     invoke("Object.assign(state.line_charge,{heater_on:true,heat_reason:'Heating'})"); // Positive independent feedback.
@@ -442,8 +446,8 @@ const victronSource=fs.readFileSync(path.join(root,'Victron.ino'),'utf8');const 
    const env={...context,AbortController,structuredClone}; // Keep the browser primitives from this fixture.
    vm.createContext(env);vm.runInContext(js.slice(0,js.lastIndexOf('(async function()')),env); // Load the actual assembled product.
    env.state=structuredClone(env.mock);await env.loadSettings();env.render=()=>{}; // Isolate navigation side effects.
-   const fixture=JSON.parse(fs.readFileSync(path.join(root,'Documents/Commissioning Evidence/2026-12/device-return-v367-20261220.json'),'utf8')).modular_devices; // No passwords or pairing material.
-   assert.equal(fixture.length,11); // Pin the anonymized commissioning inventory used in this test.
+   const fixture=JSON.parse(JSON.stringify(env.settings.modular_devices.slice(0,11))); // Use the public preview inventory, independent of private commissioning records.
+   assert.equal(fixture.length,11); // Check the eleven sample registrations.
    env.PREVIEW=false; // Exercise the real dashboard request and response handling against an in-memory receiver.
    for(const existing of [false,true]){ // Cover both empty and previously commissioned installations.
      let records=existing?structuredClone(fixture):[];env.settings.modular_devices=records;env.state.modular_devices=records; // Reset test ownership.
@@ -585,7 +589,7 @@ const victronSource=fs.readFileSync(path.join(root,'Victron.ino'),'utf8');const 
      env.pageCharts.battery={busy:true,rangeStart:env.conceptPeriodDays().start,at:1};env.loadChargeHolds();assert.equal(holdReads,0); // No storage competition while a page is pending.
      env.pageCharts.battery.busy=false;env.loadChargeHolds();env.loadChargeHolds();assert.equal(holdReads,1); // Finishing the selected graph releases exactly one policy request.
      await new Promise(resolve=>setImmediate(resolve));env.pageCharts.battery=originalBattery;env.fetchWithTimeout=savedFetch;env.render=priorRender;env.configuredBattery=savedConfiguredBattery; // Restore the regular chart fixture.
-     const events=JSON.parse(fs.readFileSync(path.join(root,'Documents/Commissioning Evidence/2026-12/solar-policy-evidence-v369-20261220.json'),'utf8')).events; // Observed controller evidence.
+     const events=[[1797228000],[1797832800]]; // Model a recorded Storage hold across the test dates.
      const from=events.at(-2)[0],until=events.at(-1)[0],day=1797400800; // Use the start and resume decisions, never a wattage guess.
      const dates=[0,.002,.003].map((value,i)=>({epoch:day+i*86400,value})); // The display rounds these samples to zero Wh.
      env.chargeHoldRanges=[[from,until,1]];assert(dates.every(d=>env.recordedHoldReason(d)==='Storage mode')); // Include the complete held dates.
@@ -685,6 +689,14 @@ const victronSource=fs.readFileSync(path.join(root,'Victron.ino'),'utf8');const 
   s.battery.bank.power_w=0;assert.equal(balance().gap,-145); // A true reported zero remains visible even with surplus.
   for(const c of s.controllers)c.charge_power_w=0; // Exercise a steady ten watt discharge with no solar.
   s.battery.bank.power_w=-9.8049;assert.equal(balance().gap,0);assert.match(context.dcPowerHeading(),/Power in.*Battery.*9.8 W.*Power used/); // The inverter is counted once.
+  for(const lost of s.controllers){ // Exercise each configured identity through the same view.
+    lost.fresh=false;lost.charge_power_w=999;const partial=context.dcPowerHeading(); // Last-known power must not leak through a stale sample.
+    assert.match(partial,/Partial solar/);assert.match(partial,/offline/);assert.doesNotMatch(partial,/999 W|Unmetered loads|Readings differ/);assert.equal(balance().gap,null); // Preserve all independent measurements.
+    lost.fresh=true;lost.charge_power_w=0;assert.equal(balance().gap,0); // Reconnect without replacing the saved device.
+  } // End individual disconnects.
+  for(const c of s.controllers)c.fresh=false; // Simulate loss of every solar controller with the battery and inverter intact.
+  assert.match(context.dcPowerHeading(),/Battery.*9.8 W.*Solar.*Unavailable.*Power used.*Inverter.*9.8 W.*solar chargers unavailable/); // No fleet reading is not zero watts.
+  for(const c of s.controllers)c.fresh=true; // Continue with the original fully connected fixture.
   s.battery.bank.power_w=null;assert.equal(balance().gap,null); // A missing reading does not stand for discharge or idle.
   Object.assign(s.battery.bank,{power_w:-90.24,current_a:-6.78}); // Replay the reported 97 W gap.
   s.controllers.find(c=>c.id==='TriStar60').charge_power_w=16.5894;s.inverter_load_meter.load_power_w=9.7356; // Use the same display precision as live power flow.
@@ -874,7 +886,7 @@ const victronSource=fs.readFileSync(path.join(root,'Victron.ino'),'utf8');const 
  strokes=0;const reduced=context.motionReduced.matches;context.motionReduced.matches=true;
  context.ribbon(lineCtx,{x:0,y:0},{x:100,y:100},null,2,'voltage-test',{energized:true});assert.ok(strokes>0,'Reduced motion keeps the energized conductor visible');assert.equal(particles,0);context.motionReduced.matches=reduced;
  for(const type of ['Renogy','AC Charger']){
-   const d=context.settings.modular_devices.find(d=>d.type===type),savedSerial=d.serial;d.serial='8000003';
+   const d=context.settings.modular_devices.find(d=>d.type===type),savedSerial=d.serial;d.serial='0,3,1,1';
    const record=context.state.local_devices.find(item=>item.id===d.id),savedLatch=record.latch_on;
    context.state.ac_flow.vehicle_power_available=true;context.state.ac_flow.source_b_available=true;
    context.state.ac_flow.supplying_source='source-b';context.state.ac_flow.ats_output_ac_valid=true;
@@ -918,6 +930,8 @@ const victronSource=fs.readFileSync(path.join(root,'Victron.ino'),'utf8');const 
  }
  context.state=structuredClone(context.mock);
  console.log('PASS: Source B merge; active-only AC/charger motion; zero/unknown/reduced-motion suppression');
+ assert.equal(context.liveFlowWatts('ac_charger'),0); // The public preview starts with the AC charger resting.
+ context.state.power_balance.ac_charger_power_w=1347; // Exercise the same measured power path with a positive sample.
  assert.equal(context.liveFlowWatts('ac_charger'),1347,'AC Charger preview has simulated positive power for animation');
  context.PREVIEW=false;context.state.power_balance.ac_charger_power_w=null;
  assert.equal(context.liveFlowWatts('ac_charger'),null,'A charger enable alone must not animate live power');
@@ -1005,7 +1019,7 @@ const victronSource=fs.readFileSync(path.join(root,'Victron.ino'),'utf8');const 
  context.PREVIEW=true;context.loadOverviewState=savedRefresh;context.render=savedRender;context.state=structuredClone(context.mock);
  console.log('PASS: shared AC icon/flow colours, preview inverter controls, serialized commands and post-command readback');
  assert.equal(context.disconnectedState().version,'');
- for(const text of ['Vevor80','Renogy60','Inverter',context.configuredDcLoad()?.name||'Camper DC Loads'])assert.ok(context.powerNodes().includes(text),text);
+ for(const text of ['Vevor65','Renogy60','Inverter',context.configuredDcLoad()?.name||'Camper DC Loads'])assert.ok(context.powerNodes().includes(text),text);
  assert.deepEqual(Array.from(context.configuredSolarDevices(),d=>d.name),['Smartsolar30','Tristar60','Prostar40']);
  const savedFlowState=structuredClone(context.state);
  context.state.controllers.forEach(c=>{c.fresh=false;c.health='offline';c.charge_power_w=900});
@@ -1767,17 +1781,17 @@ async function checkNetworkSettings(){
    const replay={...context,AbortController,structuredClone};vm.createContext(replay);vm.runInContext(js.slice(0,js.lastIndexOf('(async function()')),replay); // Isolate this replay from prior cache state.
    replay.graphTask=input=>Promise.resolve(replay.runGraphTask(input));replay.historyDisplayIdentity=()=> 'archive95'; // Use the production reducer without starting a Worker.
    const options=[{device:'jbd',metric:'battery_voltage',unit:'V'},{device:'jbd',metric:'charge_fet',unit:'bool'}]; // Match the two exact archive95 channels used by the prepared replay.
-   const archive=require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'Documents/Commissioning Evidence/2026-12/v406-archive95-sample-20261226.csv.gz'))).toString('utf8').trim().split(/\r?\n/).map(row=>row.split(',')); // Read the exact checkout sample without an HTTP server.
-   const measured=(key,flags)=>archive.filter(row=>row[3]==='jbd'&&row[4]===key).map(row=>{ // Replay each real source observation once.
+   const archive=[1795996960,1795997020,1795997080,1795997074,1795997134,1795997194,1795997254].flatMap(epoch=>['battery_voltage','charge_fet'].map(key=>[epoch,0,0,'jbd',key,key==='battery_voltage'?13.11:1])); // Synthetic one-minute samples with a six-second backward correction.
+   const measured=(key,flags)=>archive.filter(row=>row[3]==='jbd'&&row[4]===key).map(row=>{ // Replay each simulated observation once.
     const epoch=Number(row[0]),value=Number(row[5]); // Keep source ordering including the clock step.
     return {sum:value,firstValue:value,min:value,max:value,lastValue:value,firstEpoch:epoch,lastEpoch:epoch,count:1,flags}; // Match the browser's decoded record layout.
    }); // Discrete status updates stay distinct from continuous readings.
-   const analog=measured('battery_voltage',0),discrete=measured('charge_fet',2); // Read both measured traces from the same archive.
-   assert.equal(analog[3].firstEpoch-analog[2].firstEpoch,-6); // Keep the real clock reversal in the regression.
+   const analog=measured('battery_voltage',0),discrete=measured('charge_fet',2); // Use both channels from the simulated archive.
+   assert.equal(analog[3].firstEpoch-analog[2].firstEpoch,-6); // Retain the backward clock correction.
    const merged=await replay.graphTask({operation:'reduce',options,series:[analog,discrete],step:300,width:300,from:1795996960,to:1795997314}); // Reduce both source windows at the prepared five-minute tier.
    const voltage=merged.filter(row=>row.metric==='battery_voltage'),fet=merged.filter(row=>row.metric==='charge_fet'); // Keep metric ownership separate after reduction.
    assert.equal(voltage.reduce((total,row)=>total+row.count,0),7);assert.ok(voltage.every(row=>Math.abs(row.value-13.11)<0.0001)); // All seven voltages survive the clock correction unchanged.
-   assert.deepEqual(Array.from(fet,row=>row.value),[8000002,1,1,1]);assert.deepEqual(Array.from(fet,row=>row.epoch),discrete.map(row=>row.firstEpoch).sort((a,b)=>a-b));assert.equal(fet.reduce((total,row)=>total+row.count,0),7); // Discrete archive states remain timestamped values, never an averaged value.
+   assert.deepEqual(Array.from(fet,row=>row.value),[1,1,1,1,1,1,1]);assert.deepEqual(Array.from(fet,row=>row.epoch),discrete.map(row=>row.firstEpoch).sort((a,b)=>a-b));assert.equal(fet.reduce((total,row)=>total+row.count,0),7); // Discrete archive states remain timestamped values, never an averaged value.
    const stateChange=[{sum:0,firstValue:0,min:0,max:0,lastValue:0,firstEpoch:1795997020,lastEpoch:1795997020,count:1,flags:2},{sum:1,firstValue:1,min:1,max:1,lastValue:1,firstEpoch:1795997140,lastEpoch:1795997140,count:1,flags:2}]; // Exercise a discrete transition with the production state flag, separately from archive95's all-on readings.
    const changed=await replay.graphTask({operation:'reduce',options:[options[1]],series:[stateChange],step:300,width:300,from:1795996960,to:1795997314});assert.deepEqual(Array.from(changed,row=>row.value),[0,1]); // A state change stays two exact steps.
    const gapped=[{sum:13.11,firstValue:13.11,min:13.11,max:13.11,lastValue:13.11,firstEpoch:1795997020,lastEpoch:1795997020,count:1,flags:0},{sum:13.11,firstValue:13.11,min:13.11,max:13.11,lastValue:13.11,firstEpoch:1795997140,lastEpoch:1795997140,count:1,flags:1}]; // Mark only the second persisted interval as a genuine recording gap.
@@ -1861,9 +1875,9 @@ async function checkNetworkSettings(){
  env.detail(inverter.id);assert.equal(sheet.title,'Inverter');assert.match(sheet.body,/DC input/); // Inverter detail uses its own configured identity and measured input section.
  const savedBoard=Object.assign({},inverter),savedWizard=env.hardwareWizard;env.settings.puh_monitor=true; // Reuse the normal configured Inverter page.
  env.loadHardwareRecord(inverter,false);assert.equal(env.hardwareWizard.inverter_model,'generic');assert.doesNotMatch(env.wizardConnectionFields(env.hardwareWizard),/setup_puh_peer/); // Generic requires no Bluetooth setup.
- inverter.address='puh:AA:BB:CC:DD:EE:03';inverter.serial='8000002';env.loadHardwareRecord(inverter,false); // Load the saved Bluetooth choice with unchanged wiring.
+ inverter.address='puh:AA:BB:CC:DD:EE:03';inverter.serial='1,1,1,1';env.loadHardwareRecord(inverter,false); // Load the saved Bluetooth choice with unchanged wiring.
  const fields=env.wizardConnectionFields(env.hardwareWizard);assert.match(fields,/Renogy PUH/);assert.match(fields,/AA:BB:CC:DD:EE:03/);assert.match(fields,/setup_output_high/); // Use existing connection fields.
- assert.match(env.validateHardwareRecord('Inverter','Board I/O','puh:00:00:00:00:00:00','','','8000002',false,false),/address/);assert.equal(env.validateHardwareRecord('Inverter','Board I/O',inverter.address,'','','8000002',false,false),''); // Validate before saving.
+ assert.match(env.validateHardwareRecord('Inverter','Board I/O','puh:00:00:00:00:00:00','','','1,1,1,1',false,false),/address/);assert.equal(env.validateHardwareRecord('Inverter','Board I/O',inverter.address,'','','1,1,1,1',false,false),''); // Validate before saving.
  env.state.inverter_readings=[{id:'inverter',address:'AA:BB:CC:DD:EE:03',model:'RIV1220PU-126',status:'Connected',fresh:true,mode:5,load_w:235,ac_out_v:120,ac_out_a:2,battery_v:13.1,battery_a:null,temperature_c:31}]; // A supported PUH with one optional field absent.
  env.detail(inverter.id);assert.match(sheet.body,/PUH 2000 W/);assert.match(sheet.body,/AC output/);assert.match(sheet.body,/Not reported/);assert.doesNotMatch(sheet.body,/NaN|undefined/); // Render the model without faking a missing reading.
  assert.ok(env.equipmentDefinitions('inverter').some(p=>p.options.some(o=>o.device==='inverter'&&o.metric==='load_w'))); // Scope history to the selected unit.
