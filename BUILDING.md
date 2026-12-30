@@ -2,6 +2,16 @@
 
 Run these commands in PowerShell from the root of a clean checkout. They use the source tree only. The desktop build is for Windows x64 with Python 3.11 or later, Microsoft Edge, Windows PowerShell and the .NET Framework C# compiler.
 
+## Keeping Windows, firmware and the web dashboard aligned
+
+Windows is the primary interface. It runs its own local dashboard and connects directly to the controller. The web dashboard remains a fully supported way to operate Solstice on a phone or computer. The controller owns equipment decisions, settings, protections and recording.
+
+For every shared change, update the controller behavior and the two interfaces together. Use the same control names, units, limits, status messages and recovery behavior. Keep Windows features such as the offline guide in the app. Build that guide from the maintained user guide.
+
+Before publishing, test the same working, unavailable and recovered device states in Windows and in the web dashboard at desktop and phone sizes. Compare both with the controller’s actual response. Verify the installed firmware version, served dashboard and Windows build separately. Distinguish simulated tests from equipment observations.
+
+Push reviewed changes to GitHub as checks pass. Publish the matching Windows installer, portable ZIP and checksums with the release notes. Keep private settings, credentials, device identities, field logs and provisioned firmware out of the public checkout.
+
 ## Dashboard and desktop
 
 ```powershell

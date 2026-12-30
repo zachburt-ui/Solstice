@@ -12,6 +12,8 @@ Run the installer to add Solstice to your Start menu. This build is unsigned, so
 
 ![Solstice dashboard showing solar chargers, battery, DC loads, AC supply and quick controls with simulated readings](assets/overview.png)
 
+[How Windows, firmware and the web dashboard stay aligned](BUILDING.md#keeping-windows-firmware-and-the-web-dashboard-aligned)
+
 ## Try it without equipment
 
 Download the [dashboard preview](https://github.com/zachburt-ui/Solstice/releases/download/v4.3.1/Solstice-Dashboard-Preview.html). Save the HTML file and open it locally in a browser. It uses simulated devices and measurements. The screenshots on this page use the same preview.
