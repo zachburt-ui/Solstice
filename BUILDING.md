@@ -4,6 +4,8 @@ Run these commands in PowerShell from the root of a clean checkout. They use the
 
 ## Keeping Windows, firmware and the web dashboard aligned
 
+**Hard rule. Keep the Windows layout synchronized with the web dashboard.** Both use the same dashboard source. At the same window size, each page must have the same layout, visual hierarchy, controls, labels and status indicators. Check the same device states side by side before release. Smaller screens follow the shared responsive layout. Windows keeps its native window controls and offline guide.
+
 Windows is the primary interface. It runs its own local dashboard and connects directly to the controller. The web dashboard remains a fully supported way to operate Solstice on a phone or computer. The controller owns equipment decisions, settings, protections and recording.
 
 For every shared change, update the controller behavior and the two interfaces together. Use the same control names, units, limits, status messages and recovery behavior. Keep Windows features such as the offline guide in the app. Build that guide from the maintained user guide.
