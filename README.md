@@ -40,6 +40,8 @@ Download the [dashboard preview](https://github.com/zachburt-ui/Solstice/release
 
 [Active and Storage](Firmware/Documents/USER_GUIDE.md#operating-modes) set the overall operating mode. **Auto** on an equipment card lets Solstice run that device. **Controls → Relays** provides direct individual switches for supervised testing. In Manual, a relay can operate without the normal automatic protections. Use the equipment controls for ordinary operation.
 
+On Line Power, Solstice can pause the [AC charger](Firmware/Documents/USER_GUIDE.md#operate-the-ac-charger) to give appliances priority. Once there’s enough spare current for the configured restart delay and the battery can accept a charge, Solstice switches the charger back on. Some chargers take time to start. Check charging current to confirm power is flowing.
+
 | Battery | Solar |
 | --- | --- |
 | ![Battery state, charge history and cell spread](assets/battery.png) | ![Solar power, controller status and daily production](assets/solar.png) |
